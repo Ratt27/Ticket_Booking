@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import crypto from 'node:crypto';
+import { type EventRow, mapRowToEvent } from '../db/mappers';
 import type { BookingRecord, BookingStatus, BookingWithEvent, EventRecord } from '../models/types';
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 
@@ -22,19 +23,6 @@ interface BookingJoinedRow extends BookingRow {
   event_price: number;
 }
 
-interface EventRow {
-  id: string;
-  event_code: string;
-  name: string;
-  venue: string;
-  category: string;
-  date_time: string;
-  price: number;
-  seats_available: number;
-  created_at: string;
-  updated_at: string;
-}
-
 function mapRowToBooking(row: BookingRow): BookingRecord {
   return {
     id: row.id,
@@ -44,21 +32,6 @@ function mapRowToBooking(row: BookingRow): BookingRecord {
     totalPrice: row.total_price,
     bookedAt: row.booked_at,
     status: row.status,
-  };
-}
-
-function mapRowToEvent(row: EventRow): EventRecord {
-  return {
-    id: row.id,
-    eventCode: row.event_code,
-    name: row.name,
-    venue: row.venue,
-    category: row.category,
-    dateTime: row.date_time,
-    price: row.price,
-    seatsAvailable: row.seats_available,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
   };
 }
 

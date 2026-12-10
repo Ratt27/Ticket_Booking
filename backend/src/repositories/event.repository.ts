@@ -1,19 +1,7 @@
 import type Database from 'better-sqlite3';
 import crypto from 'node:crypto';
+import { type EventRow, mapRowToEvent } from '../db/mappers';
 import type { EventRecord } from '../models/types';
-
-interface EventRow {
-  id: string;
-  event_code: string;
-  name: string;
-  venue: string;
-  category: string;
-  date_time: string;
-  price: number;
-  seats_available: number;
-  created_at: string;
-  updated_at: string;
-}
 
 export interface CreateEventInput {
   eventCode: string;
@@ -37,21 +25,6 @@ export interface SearchEventFilters {
   minPrice?: number;
   maxPrice?: number;
   includePast?: boolean;
-}
-
-function mapRowToEvent(row: EventRow): EventRecord {
-  return {
-    id: row.id,
-    eventCode: row.event_code,
-    name: row.name,
-    venue: row.venue,
-    category: row.category,
-    dateTime: row.date_time,
-    price: row.price,
-    seatsAvailable: row.seats_available,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
 }
 
 export class EventRepository {

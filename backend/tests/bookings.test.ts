@@ -289,5 +289,24 @@ describe('Bookings & Seats API', () => {
       expect(cancelRes.status).toBe(400);
       expect(cancelRes.body.error).toMatch(/already started|past/i);
     });
+
+    it('returns 404 when booking, adding seats, or cancelling non-existent resources', async () => {
+      const bookMissing = await request(app)
+        .post('/api/events/missing-id/book')
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 1 });
+      expect(bookMissing.status).toBe(404);
+
+      const addSeatsMissing = await request(app)
+        .post('/api/events/missing-id/add-seats')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 10 });
+      expect(addSeatsMissing.status).toBe(404);
+
+      const cancelMissing = await request(app)
+        .post('/api/bookings/missing-id/cancel')
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(cancelMissing.status).toBe(404);
+    });
   });
 });

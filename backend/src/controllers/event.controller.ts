@@ -62,7 +62,7 @@ export class EventController {
   };
 
   getById = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const event = this.eventService.getEventById(req.params.id);
+    const event = this.eventService.getEventById(String(req.params.id));
     res.status(200).json({ event });
   };
 
@@ -94,12 +94,12 @@ export class EventController {
 
   update = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const parsed = updateEventSchema.parse(req.body);
-    const event = this.eventService.updateEvent(req.params.id, parsed);
+    const event = this.eventService.updateEvent(String(req.params.id), parsed);
     res.status(200).json({ event });
   };
 
   remove = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    this.eventService.deleteEvent(req.params.id);
+    this.eventService.deleteEvent(String(req.params.id));
     res.status(200).json({ message: 'Event deleted successfully' });
   };
 }

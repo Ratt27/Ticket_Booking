@@ -304,6 +304,22 @@ describe('Events API (/api/events)', () => {
         'FOOT-01',
         'DEV-01',
       ]);
+
+      const byQuery = await request(app)
+        .get('/api/events/search?q=moscone')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(byQuery.status).toBe(200);
+      expect(byQuery.body.events[0].eventCode).toBe('DEV-01');
+
+      const invalidPriceRange = await request(app)
+        .get('/api/events/search?minPrice=200&maxPrice=50')
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(invalidPriceRange.status).toBe(400);
+
+      const invalidDateRange = await request(app)
+        .get(`/api/events/search?startDate=${encodeURIComponent(futureIso(20))}&endDate=${encodeURIComponent(futureIso(5))}`)
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(invalidDateRange.status).toBe(400);
     });
   });
 

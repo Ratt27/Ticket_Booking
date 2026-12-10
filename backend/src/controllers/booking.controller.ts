@@ -22,13 +22,13 @@ export class BookingController {
 
   book = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const { tickets } = bookTicketsSchema.parse(req.body);
-    const result = this.bookingService.bookTickets(req.user!.id, req.params.id, tickets);
+    const result = this.bookingService.bookTickets(req.user!.id, String(req.params.id), tickets);
     res.status(201).json(result);
   };
 
   addSeats = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const { seats } = addSeatsSchema.parse(req.body);
-    const event = this.bookingService.addSeats(req.params.id, seats);
+    const event = this.bookingService.addSeats(String(req.params.id), seats);
     res.status(200).json({ event });
   };
 
@@ -38,7 +38,7 @@ export class BookingController {
   };
 
   cancel = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const result = this.bookingService.cancelBooking(req.user!.id, req.params.id);
+    const result = this.bookingService.cancelBooking(req.user!.id, String(req.params.id));
     res.status(200).json(result);
   };
 }
