@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 import crypto from 'node:crypto';
-import { type EventRow, mapRowToEvent } from '../db/mappers';
+import { type EventRow, mapRowToEvent, parseSeatIds } from '../db/mappers';
 import type { EventRecord } from '../models/types';
 
 export interface CreateEventInput {
@@ -30,18 +30,48 @@ export interface SearchEventFilters {
 export class EventRepository {
   constructor(private readonly db: Database.Database) {}
 
+  private getReservedSeatsByEventIds(eventIds: string[]): Map<string, string[]> {
+    const map = new Map<string, string[]>();
+    if (eventIds.length === 0) return map;
+
+    const placeholders = eventIds.map(() => '?').join(', ');
+    const rows = this.db
+      .prepare(
+        `SELECT event_id, seat_ids
+         FROM bookings
+         WHERE status = 'confirmed' AND event_id IN (${placeholders})`
+      )
+      .all(...eventIds) as Array<{ event_id: string; seat_ids: string }>;
+
+    for (const row of rows) {
+      const seats = parseSeatIds(row.seat_ids);
+      if (seats.length === 0) continue;
+      const existing = map.get(row.event_id) ?? [];
+      existing.push(...seats);
+      map.set(row.event_id, existing);
+    }
+
+    return map;
+  }
+
+  private hydrateRows(rows: EventRow[]): EventRecord[] {
+    if (rows.length === 0) return [];
+    const seatMap = this.getReservedSeatsByEventIds(rows.map((r) => r.id));
+    return rows.map((row) => mapRowToEvent(row, seatMap.get(row.id) ?? []));
+  }
+
   findById(id: string): EventRecord | null {
     const row = this.db
       .prepare('SELECT * FROM events WHERE id = ?')
       .get(id) as EventRow | undefined;
-    return row ? mapRowToEvent(row) : null;
+    return row ? this.hydrateRows([row])[0] : null;
   }
 
   findByEventCode(eventCode: string): EventRecord | null {
     const row = this.db
       .prepare('SELECT * FROM events WHERE event_code = ? COLLATE NOCASE')
       .get(eventCode.trim()) as EventRow | undefined;
-    return row ? mapRowToEvent(row) : null;
+    return row ? this.hydrateRows([row])[0] : null;
   }
 
   findAll(options?: { includePast?: boolean; nowIso?: string }): EventRecord[] {
@@ -56,7 +86,7 @@ export class EventRepository {
       includePast ? this.db.prepare(sql).all() : this.db.prepare(sql).all(nowIso)
     ) as EventRow[];
 
-    return rows.map(mapRowToEvent);
+    return this.hydrateRows(rows);
   }
 
   search(filters: SearchEventFilters, nowIso = new Date().toISOString()): EventRecord[] {
@@ -112,7 +142,7 @@ export class EventRepository {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const sql = `SELECT * FROM events ${whereClause} ORDER BY date_time ASC`;
     const rows = this.db.prepare(sql).all(...params) as EventRow[];
-    return rows.map(mapRowToEvent);
+    return this.hydrateRows(rows);
   }
 
   create(input: CreateEventInput): EventRecord {
@@ -148,6 +178,7 @@ export class EventRepository {
       dateTime: isoDateTime,
       price: input.price,
       seatsAvailable: input.seatsAvailable,
+      reservedSeats: [],
       createdAt: now,
       updatedAt: now,
     };

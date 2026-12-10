@@ -8,6 +8,7 @@ const bookTicketsSchema = z.object({
     .number({ invalid_type_error: 'Tickets must be a whole number' })
     .int('Tickets must be a whole number')
     .min(1, 'Must book at least 1 ticket'),
+  seatIds: z.array(z.string().trim().min(1)).optional(),
 });
 
 const addSeatsSchema = z.object({
@@ -21,8 +22,13 @@ export class BookingController {
   constructor(private readonly bookingService: BookingService) {}
 
   book = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const { tickets } = bookTicketsSchema.parse(req.body);
-    const result = this.bookingService.bookTickets(req.user!.id, String(req.params.id), tickets);
+    const { tickets, seatIds } = bookTicketsSchema.parse(req.body);
+    const result = this.bookingService.bookTickets(
+      req.user!.id,
+      String(req.params.id),
+      tickets,
+      seatIds
+    );
     res.status(201).json(result);
   };
 

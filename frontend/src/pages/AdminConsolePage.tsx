@@ -2,6 +2,7 @@ import { CheckCircle2, Pencil, Plus, PlusCircle, ShieldCheck, Trash2 } from 'luc
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { AddSeatsModal } from '../components/AddSeatsModal';
+import { CategoryBadge } from '../components/CategoryBadge';
 import { EventFormModal } from '../components/EventFormModal';
 import { useAuth } from '../context/AuthContext';
 import { eventsApi } from '../services/api';
@@ -86,10 +87,10 @@ export function AdminConsolePage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A84724]">
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
             <span>Administrator Operations</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#1F1D1A]">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-[#1F1D1A]">
             Event Management
           </h1>
         </div>
@@ -97,9 +98,9 @@ export function AdminConsolePage() {
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#C85A32] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724]"
+          className="inline-flex items-center gap-2 rounded-[8px] bg-[#C85A32] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
           <span>Add Event</span>
         </button>
       </div>
@@ -107,9 +108,9 @@ export function AdminConsolePage() {
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-[#2E6648]/30 bg-[#2E6648]/10 px-4 py-3 text-sm font-medium text-[#1F4A33]"
+          className="flex items-center gap-2.5 rounded-[12px] border border-[#2E6648]/30 bg-[#2E6648]/10 px-4 py-3 text-sm font-medium text-[#1F4A33]"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E6648]" />
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E6648]" strokeWidth={1.75} />
           <span>{toast}</span>
         </div>
       )}
@@ -117,13 +118,13 @@ export function AdminConsolePage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-4 py-3 text-sm font-medium text-[#8A261B]"
+          className="rounded-[12px] border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-4 py-3 text-sm font-medium text-[#8A261B]"
         >
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] shadow-sm">
+      <div className="overflow-hidden rounded-[12px] border border-[#E2DDD5] bg-[#F2EFE9] shadow-[0_4px_20px_rgba(31,29,26,0.06)]">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#E2DDD5] bg-[#EAE4DB] text-xs uppercase tracking-wider text-[#6E685F]">
@@ -162,13 +163,13 @@ export function AdminConsolePage() {
                         <p className="font-semibold text-[#1F1D1A]">{evt.name}</p>
                         <p className="text-xs text-[#6E685F]">{evt.venue}</p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 capitalize text-[#1F1D1A]">
-                        {evt.category}
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <CategoryBadge category={evt.category} />
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-[#6E685F]">
                         <span>{formatEventDate(evt.dateTime)}</span>
                         {past && (
-                          <span className="ml-2 rounded border border-[#E2DDD5] bg-[#FAF8F5] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#6E685F]">
+                          <span className="ml-2 rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#6E685F]">
                             Past
                           </span>
                         )}
@@ -190,25 +191,25 @@ export function AdminConsolePage() {
                           <button
                             type="button"
                             onClick={() => setAddSeatsEvent(evt)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#2E6648]/30 bg-[#2E6648]/10 px-2.5 py-1.5 text-xs font-semibold text-[#1F4A33] transition hover:bg-[#2E6648]/20"
+                            className="inline-flex items-center gap-1 rounded-[8px] border border-[#2E6648]/30 bg-[#2E6648]/10 px-2.5 py-1.5 text-xs font-semibold text-[#1F4A33] transition hover:bg-[#2E6648]/20"
                           >
-                            <PlusCircle className="h-3.5 w-3.5" />
+                            <PlusCircle className="h-3.5 w-3.5" strokeWidth={1.75} />
                             Add Seats
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingEvent(evt)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#1F1D1A] transition hover:border-[#C85A32]/50 hover:text-[#A84724]"
+                            className="inline-flex items-center gap-1 rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#1F1D1A] transition hover:border-[#C85A32]/50 hover:text-[#A84724]"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(evt)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#B43C2E]/30 bg-[#B43C2E]/10 px-2.5 py-1.5 text-xs font-semibold text-[#8A261B] transition hover:bg-[#B43C2E]/20"
+                            className="inline-flex items-center gap-1 rounded-[8px] border border-[#B43C2E]/30 bg-[#B43C2E]/10 px-2.5 py-1.5 text-xs font-semibold text-[#8A261B] transition hover:bg-[#B43C2E]/20"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                             Delete
                           </button>
                         </div>

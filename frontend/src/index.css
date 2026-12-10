@@ -8,6 +8,13 @@
   --color-warm-gray: #6E685F;
   --color-terracotta: #C85A32;
   --color-terracotta-deep: #A84724;
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --shadow-editorial: 0 4px 20px rgba(31, 29, 26, 0.06);
+  --radius-card: 12px;
+  --radius-control: 8px;
 }
 
 :root {
@@ -19,6 +26,7 @@
   --accent-primary: #C85A32;
   --accent-hover: #A84724;
   --text-on-accent: #FFFFFF;
+  --shadow-card: 0 4px 20px rgba(31, 29, 26, 0.06);
 }
 
 @layer base {
@@ -26,10 +34,27 @@
   body {
     background-color: var(--bg-page);
     color: var(--text-primary);
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0em;
+    font-feature-settings: "liga" 0, "dlig" 0, "calt" 0;
+    font-variation-settings: "WONK" 0, "SOFT" 0;
+    font-variant-ligatures: none;
   }
 
   input[type='checkbox'] {
     accent-color: var(--accent-primary);
+  }
+
+  svg.lucide {
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }

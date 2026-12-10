@@ -47,6 +47,7 @@ export function initDatabase(dbPath: string): Database.Database {
       total_price REAL NOT NULL CHECK (total_price >= 0),
       booked_at TEXT NOT NULL,
       status TEXT NOT NULL CHECK (status IN ('confirmed', 'cancelled')) DEFAULT 'confirmed',
+      seat_ids TEXT NOT NULL DEFAULT '[]',
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
     );
@@ -56,6 +57,11 @@ export function initDatabase(dbPath: string): Database.Database {
     CREATE INDEX IF NOT EXISTS idx_bookings_user_id ON bookings(user_id);
     CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
   `);
+
+  const bookingColumns = db.pragma('table_info(bookings)') as Array<{ name: string }>;
+  if (!bookingColumns.some((col) => col.name === 'seat_ids')) {
+    db.exec(`ALTER TABLE bookings ADD COLUMN seat_ids TEXT NOT NULL DEFAULT '[]';`);
+  }
 
   return db;
 }

@@ -309,4 +309,54 @@ describe('Bookings & Seats API', () => {
       expect(cancelMissing.status).toBe(404);
     });
   });
+
+  describe('Seat-level reservation persistence (seatIds)', () => {
+    it('persists selected seatIds as reserved on the event and releases them on cancel', async () => {
+      const event = await createSampleEvent({ seatsAvailable: 20, price: 42 });
+
+      const bookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 2, seatIds: ['C4', 'C5'] });
+
+      expect(bookRes.status).toBe(201);
+      expect(bookRes.body.booking.seatIds).toEqual(['C4', 'C5']);
+      expect(bookRes.body.event.reservedSeats).toEqual(['C4', 'C5']);
+      expect(bookRes.body.event.seatsAvailable).toBe(18);
+
+      // Another user cannot book an already-reserved seat
+      const conflictRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${bobToken}`)
+        .send({ tickets: 1, seatIds: ['C4'] });
+      expect(conflictRes.status).toBe(409);
+      expect(conflictRes.body.error).toMatch(/already reserved/i);
+
+      // Cancelling releases C4 and C5 back to available
+      const cancelRes = await request(app)
+        .post(`/api/bookings/${bookRes.body.booking.id}/cancel`)
+        .set('Authorization', `Bearer ${aliceToken}`);
+      expect(cancelRes.status).toBe(200);
+      expect(cancelRes.body.event.reservedSeats).toEqual([]);
+      expect(cancelRes.body.event.seatsAvailable).toBe(20);
+
+      // Bob can now book C4
+      const rebookRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${bobToken}`)
+        .send({ tickets: 1, seatIds: ['C4'] });
+      expect(rebookRes.status).toBe(201);
+    });
+
+    it('rejects mismatched seatIds count vs tickets with 400 Bad Request', async () => {
+      const event = await createSampleEvent({ seatsAvailable: 20 });
+
+      const res = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 2, seatIds: ['A1'] });
+
+      expect(res.status).toBe(400);
+    });
+  });
 });

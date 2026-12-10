@@ -12,7 +12,8 @@ export class BookingService {
   bookTickets(
     userId: string,
     eventId: string,
-    tickets: number
+    tickets: number,
+    seatIds?: string[]
   ): { booking: BookingRecord; event: EventRecord } {
     const event = this.eventRepository.findById(eventId);
     if (!event) {
@@ -21,6 +22,16 @@ export class BookingService {
 
     if (new Date(event.dateTime) <= new Date()) {
       throw new BadRequestError('Cannot book tickets for an event that has already started or passed');
+    }
+
+    if (seatIds !== undefined) {
+      const uniqueSeats = new Set(seatIds);
+      if (uniqueSeats.size !== seatIds.length) {
+        throw new BadRequestError('Duplicate seats cannot be selected in one booking');
+      }
+      if (seatIds.length !== tickets) {
+        throw new BadRequestError('Selected seat count must match ticket count');
+      }
     }
 
     if (tickets > event.seatsAvailable) {
@@ -34,6 +45,7 @@ export class BookingService {
       userId,
       eventId,
       tickets,
+      seatIds,
       totalPrice,
     });
   }

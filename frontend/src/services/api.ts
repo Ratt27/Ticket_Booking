@@ -115,10 +115,10 @@ export const eventsApi = {
     );
   },
 
-  book(token: string, id: string, tickets: number) {
+  book(token: string, id: string, tickets: number, seatIds?: string[]) {
     return request<{ booking: BookingItem; event: EventItem }>(
       `/events/${id}/book`,
-      { method: 'POST', body: JSON.stringify({ tickets }) },
+      { method: 'POST', body: JSON.stringify({ tickets, seatIds }) },
       token
     );
   },

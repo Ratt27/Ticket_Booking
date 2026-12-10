@@ -74,18 +74,18 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
       aria-modal="true"
       aria-labelledby="event-form-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-[12px] border border-[#E2DDD5] bg-[#F2EFE9] p-6 shadow-[0_4px_20px_rgba(31,29,26,0.16)]">
         <div className="mb-5 flex items-center justify-between">
-          <h2 id="event-form-title" className="text-xl font-bold text-[#1F1D1A]">
+          <h2 id="event-form-title" className="font-display text-xl font-bold text-[#1F1D1A]">
             {isEditing ? 'Update Event' : 'Create New Event'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-[#6E685F] transition hover:bg-[#E8E3DA] hover:text-[#1F1D1A]"
+            className="rounded-[8px] p-1.5 text-[#6E685F] transition hover:bg-[#E8E3DA] hover:text-[#1F1D1A]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -102,7 +102,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 placeholder="EVT-2026-01"
                 value={eventCode}
                 onChange={(e) => setEventCode(e.target.value)}
-                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+                className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
 
@@ -114,7 +114,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 id="evt-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm capitalize text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+                className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm capitalize text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               >
                 {CATEGORY_OPTIONS.map((cat) => (
                   <option key={cat} value={cat}>
@@ -136,7 +136,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
               placeholder="Symphony Under the Stars"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+              className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
 
@@ -151,7 +151,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
               placeholder="Grand Amphitheatre"
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+              className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
 
@@ -168,7 +168,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+                className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
 
@@ -184,7 +184,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 required
                 value={seatsAvailable}
                 onChange={(e) => setSeatsAvailable(e.target.value)}
-                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+                className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
 
@@ -198,7 +198,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 required
                 value={dateTime}
                 onChange={(e) => setDateTime(e.target.value)}
-                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-2 text-xs text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+                className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-2 text-xs text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
           </div>
@@ -206,7 +206,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-3 py-2 text-sm font-medium text-[#8A261B]"
+              className="rounded-[8px] border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-3 py-2 text-sm font-medium text-[#8A261B]"
             >
               {error}
             </p>
@@ -216,14 +216,14 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-4 py-2 text-sm font-semibold text-[#1F1D1A] transition-colors duration-150 hover:bg-[#E8E3DA]"
+              className="rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-4 py-2 text-sm font-semibold text-[#1F1D1A] transition-colors duration-150 hover:bg-[#E8E3DA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-[#C85A32] px-5 py-2 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724] disabled:opacity-60"
+              className="rounded-[8px] bg-[#C85A32] px-5 py-2 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724] disabled:opacity-60"
             >
               {submitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Event'}
             </button>

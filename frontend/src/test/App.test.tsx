@@ -98,26 +98,56 @@ describe('EventHub Frontend Components', () => {
   });
 
   describe('BookingModal', () => {
-    it('calculates total price dynamically and submits ticket count', async () => {
+    it('toggles seats on the map, syncs available count & total price, and submits selected seatIds', async () => {
       const user = userEvent.setup();
       const onConfirm = vi.fn().mockResolvedValue(undefined);
       const onClose = vi.fn();
 
       render(
-        <BookingModal event={sampleUpcomingEvent} onClose={onClose} onConfirm={onConfirm} />
+        <BookingModal
+          event={{ ...sampleUpcomingEvent, seatsAvailable: 48 }}
+          onClose={onClose}
+          onConfirm={onConfirm}
+        />
       );
 
+      expect(screen.getByText(/stage \/ performance area/i)).toBeInTheDocument();
+      const confirmBtn = screen.getByRole('button', { name: /confirm booking/i });
+      expect(confirmBtn).toBeDisabled();
+      expect(screen.getByTestId('seats-available-count')).toHaveTextContent('48');
+      expect(screen.getByText('$0.00')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /seat c4/i }));
+      await user.click(screen.getByRole('button', { name: /seat c5/i }));
+
+      expect(screen.getByText('C4, C5')).toBeInTheDocument();
+      expect(screen.getByTestId('seats-available-count')).toHaveTextContent('46');
+      expect(screen.getByText('$100.00')).toBeInTheDocument();
+      expect(confirmBtn).toBeEnabled();
+
+      // Deselect C4 then reselect it
+      await user.click(screen.getByRole('button', { name: /seat c4/i }));
+      expect(screen.getByTestId('seats-available-count')).toHaveTextContent('47');
       expect(screen.getAllByText('$50.00')).toHaveLength(2);
 
-      await user.click(screen.getByRole('button', { name: /increase tickets/i }));
-      await user.click(screen.getByRole('button', { name: /increase tickets/i }));
-
-      expect(screen.getByText('$150.00')).toBeInTheDocument();
-
-      await user.click(screen.getByRole('button', { name: /confirm booking/i }));
+      await user.click(screen.getByRole('button', { name: /seat c4/i }));
+      await user.click(confirmBtn);
       await waitFor(() => {
-        expect(onConfirm).toHaveBeenCalledWith('evt-1', 3);
+        expect(onConfirm).toHaveBeenCalledWith('evt-1', 2, ['C4', 'C5']);
       });
+    });
+
+    it('disables already reserved seats so they cannot be selected', () => {
+      render(
+        <BookingModal
+          event={{ ...sampleUpcomingEvent, seatsAvailable: 47, reservedSeats: ['A1'] }}
+          onClose={vi.fn()}
+          onConfirm={vi.fn()}
+        />
+      );
+
+      expect(screen.getByRole('button', { name: /seat a1 \(reserved\)/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /seat a2 \(available\)/i })).toBeEnabled();
     });
   });
 

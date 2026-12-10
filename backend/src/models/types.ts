@@ -28,6 +28,7 @@ export interface EventRecord {
   dateTime: string;
   price: number;
   seatsAvailable: number;
+  reservedSeats: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -39,6 +40,7 @@ export interface BookingRecord {
   userId: string;
   eventId: string;
   tickets: number;
+  seatIds: string[];
   totalPrice: number;
   bookedAt: string;
   status: BookingStatus;

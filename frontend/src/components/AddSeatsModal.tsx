@@ -41,18 +41,18 @@ export function AddSeatsModal({ event, onClose, onConfirm }: AddSeatsModalProps)
       aria-modal="true"
       aria-labelledby="add-seats-title"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] p-6 shadow-2xl">
+      <div className="w-full max-w-sm rounded-[12px] border border-[#E2DDD5] bg-[#F2EFE9] p-6 shadow-[0_4px_20px_rgba(31,29,26,0.16)]">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="add-seats-title" className="text-lg font-bold text-[#1F1D1A]">
+          <h2 id="add-seats-title" className="font-display text-lg font-bold text-[#1F1D1A]">
             Add Seats
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1 text-[#6E685F] transition hover:bg-[#E8E3DA] hover:text-[#1F1D1A]"
+            className="rounded-[8px] p-1 text-[#6E685F] transition hover:bg-[#E8E3DA] hover:text-[#1F1D1A]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -74,7 +74,7 @@ export function AddSeatsModal({ event, onClose, onConfirm }: AddSeatsModalProps)
               required
               value={seats}
               onChange={(e) => setSeats(e.target.value)}
-              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
+              className="w-full rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
 
@@ -86,7 +86,7 @@ export function AddSeatsModal({ event, onClose, onConfirm }: AddSeatsModalProps)
                   key={preset}
                   type="button"
                   onClick={() => setSeats(String(preset))}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                  className={`rounded-[8px] border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
                     active
                       ? 'border-[#C85A32] bg-[#C85A32] text-[#FFFFFF]'
                       : 'border-[#E2DDD5] bg-[#FAF8F5] text-[#1F1D1A] hover:border-[#C85A32]/50'
@@ -101,7 +101,7 @@ export function AddSeatsModal({ event, onClose, onConfirm }: AddSeatsModalProps)
           {error && (
             <p
               role="alert"
-              className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-3 py-2 text-sm font-medium text-[#8A261B]"
+              className="rounded-[8px] border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-3 py-2 text-sm font-medium text-[#8A261B]"
             >
               {error}
             </p>
@@ -111,16 +111,16 @@ export function AddSeatsModal({ event, onClose, onConfirm }: AddSeatsModalProps)
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-4 py-2 text-sm font-semibold text-[#1F1D1A] transition-colors duration-150 hover:bg-[#E8E3DA]"
+              className="rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-4 py-2 text-sm font-semibold text-[#1F1D1A] transition-colors duration-150 hover:bg-[#E8E3DA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#C85A32] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#A84724] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-[8px] bg-[#C85A32] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#A84724] disabled:opacity-60"
             >
-              <PlusCircle className="h-4 w-4" />
+              <PlusCircle className="h-4 w-4" strokeWidth={1.75} />
               <span>{submitting ? 'Adding...' : 'Add Seats'}</span>
             </button>
           </div>

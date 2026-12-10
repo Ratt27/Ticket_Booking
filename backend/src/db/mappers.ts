@@ -13,7 +13,17 @@ export interface EventRow {
   updated_at: string;
 }
 
-export function mapRowToEvent(row: EventRow): EventRecord {
+export function parseSeatIds(raw?: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function mapRowToEvent(row: EventRow, reservedSeats: string[] = []): EventRecord {
   return {
     id: row.id,
     eventCode: row.event_code,
@@ -23,6 +33,7 @@ export function mapRowToEvent(row: EventRow): EventRecord {
     dateTime: row.date_time,
     price: row.price,
     seatsAvailable: row.seats_available,
+    reservedSeats,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
