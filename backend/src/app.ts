@@ -2,11 +2,15 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import type Database from 'better-sqlite3';
 import { AuthController } from './controllers/auth.controller';
+import { EventController } from './controllers/event.controller';
 import { createAuthMiddleware } from './middleware/auth.middleware';
 import { errorMiddleware } from './middleware/error.middleware';
+import { EventRepository } from './repositories/event.repository';
 import { UserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 import { AuthService } from './services/auth.service';
+import { EventService } from './services/event.service';
 
 export function createApp(db: Database.Database): Express {
   const app = express();
@@ -19,11 +23,18 @@ export function createApp(db: Database.Database): Express {
   });
 
   const userRepository = new UserRepository(db);
+  const eventRepository = new EventRepository(db);
+
   const authService = new AuthService(userRepository);
-  const { authenticate } = createAuthMiddleware(authService);
+  const eventService = new EventService(eventRepository);
+
+  const { authenticate, requireAdmin } = createAuthMiddleware(authService);
+
   const authController = new AuthController(authService);
+  const eventController = new EventController(eventService);
 
   app.use('/api/auth', createAuthRouter(authController, authenticate));
+  app.use('/api/events', createEventRouter(eventController, authenticate, requireAdmin));
 
   app.use(errorMiddleware);
 
