@@ -227,4 +227,21 @@ export class EventRepository {
     const result = this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
     return result.changes > 0;
   }
+
+  addSeats(id: string, seats: number): EventRecord | null {
+    const updatedAt = new Date().toISOString();
+    const result = this.db
+      .prepare(
+        `UPDATE events
+         SET seats_available = seats_available + ?, updated_at = ?
+         WHERE id = ?`
+      )
+      .run(seats, updatedAt, id);
+
+    if (result.changes === 0) {
+      return null;
+    }
+
+    return this.findById(id);
+  }
 }

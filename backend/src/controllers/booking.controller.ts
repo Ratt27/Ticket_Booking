@@ -1,0 +1,44 @@
+import type { Response } from 'express';
+import { z } from 'zod';
+import type { AuthenticatedRequest } from '../models/types';
+import type { BookingService } from '../services/booking.service';
+
+const bookTicketsSchema = z.object({
+  tickets: z
+    .number({ invalid_type_error: 'Tickets must be a whole number' })
+    .int('Tickets must be a whole number')
+    .min(1, 'Must book at least 1 ticket'),
+});
+
+const addSeatsSchema = z.object({
+  seats: z
+    .number({ invalid_type_error: 'Seats must be a whole number' })
+    .int('Seats must be a whole number')
+    .min(1, 'Must add at least 1 seat'),
+});
+
+export class BookingController {
+  constructor(private readonly bookingService: BookingService) {}
+
+  book = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const { tickets } = bookTicketsSchema.parse(req.body);
+    const result = this.bookingService.bookTickets(req.user!.id, req.params.id, tickets);
+    res.status(201).json(result);
+  };
+
+  addSeats = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const { seats } = addSeatsSchema.parse(req.body);
+    const event = this.bookingService.addSeats(req.params.id, seats);
+    res.status(200).json({ event });
+  };
+
+  myBookings = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const bookings = this.bookingService.getUserBookings(req.user!.id);
+    res.status(200).json({ bookings });
+  };
+
+  cancel = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const result = this.bookingService.cancelBooking(req.user!.id, req.params.id);
+    res.status(200).json(result);
+  };
+}
