@@ -19,21 +19,21 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
   return (
     <section
       aria-label="Search and filter events"
-      className="rounded-2xl border border-slate-800/90 bg-slate-900/70 p-5 shadow-lg shadow-black/20"
+      className="rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] p-5 shadow-sm"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
-          <Filter className="h-4 w-4 text-indigo-400" />
+        <div className="flex items-center gap-2 text-sm font-semibold text-[#1F1D1A]">
+          <Filter className="h-4 w-4 text-[#C85A32]" />
           <span>Find Events</span>
         </div>
 
         <div className="flex items-center gap-4">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-300">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#1F1D1A]">
             <input
               type="checkbox"
               checked={Boolean(filters.includePast)}
               onChange={(e) => updateField('includePast', e.target.checked)}
-              className="h-4 w-4 rounded border-slate-600 bg-slate-800 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-[#E2DDD5] bg-[#FAF8F5] text-[#C85A32] focus:ring-[#C85A32]"
             />
             <span>Show past events</span>
           </label>
@@ -41,7 +41,7 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-slate-500 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#1F1D1A] transition-colors duration-150 hover:border-[#C85A32]/50 hover:text-[#A84724]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -51,24 +51,24 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
-          <label htmlFor="search-q" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="search-q" className="mb-1 block text-xs font-medium text-[#6E685F]">
             Search Name or Code
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E685F]" />
             <input
               id="search-q"
               type="text"
               placeholder="e.g. Jazz, Summit, CON-2026"
               value={filters.q ?? ''}
               onChange={(e) => updateField('q', e.target.value)}
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] py-2 pl-9 pr-3 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="search-venue" className="mb-1 block text-xs font-medium text-slate-400">
+          <label htmlFor="search-venue" className="mb-1 block text-xs font-medium text-[#6E685F]">
             Venue
           </label>
           <input
@@ -77,14 +77,14 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
             placeholder="City or Hall"
             value={filters.venue ?? ''}
             onChange={(e) => updateField('venue', e.target.value)}
-            className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
           />
         </div>
 
         <div>
           <label
             htmlFor="search-category"
-            className="mb-1 block text-xs font-medium text-slate-400"
+            className="mb-1 block text-xs font-medium text-[#6E685F]"
           >
             Category
           </label>
@@ -92,7 +92,7 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
             id="search-category"
             value={filters.category ?? ''}
             onChange={(e) => updateField('category', e.target.value)}
-            className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3 py-2 text-sm capitalize text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm capitalize text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
           >
             <option value="">All Categories</option>
             {CATEGORY_OPTIONS.map((cat) => (
@@ -107,7 +107,7 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
           <div>
             <label
               htmlFor="search-min-price"
-              className="mb-1 block text-xs font-medium text-slate-400"
+              className="mb-1 block text-xs font-medium text-[#6E685F]"
             >
               Min Price
             </label>
@@ -118,13 +118,13 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
               placeholder="0"
               value={filters.minPrice ?? ''}
               onChange={(e) => updateField('minPrice', e.target.value)}
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-2.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
           <div>
             <label
               htmlFor="search-max-price"
-              className="mb-1 block text-xs font-medium text-slate-400"
+              className="mb-1 block text-xs font-medium text-[#6E685F]"
             >
               Max Price
             </label>
@@ -135,7 +135,7 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
               placeholder="500"
               value={filters.maxPrice ?? ''}
               onChange={(e) => updateField('maxPrice', e.target.value)}
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-2.5 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
         </div>
@@ -144,7 +144,7 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
           <div>
             <label
               htmlFor="search-start-date"
-              className="mb-1 block text-xs font-medium text-slate-400"
+              className="mb-1 block text-xs font-medium text-[#6E685F]"
             >
               From Date
             </label>
@@ -153,13 +153,13 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
               type="date"
               value={filters.startDate ?? ''}
               onChange={(e) => updateField('startDate', e.target.value)}
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-2 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-2 py-2 text-xs text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
           <div>
             <label
               htmlFor="search-end-date"
-              className="mb-1 block text-xs font-medium text-slate-400"
+              className="mb-1 block text-xs font-medium text-[#6E685F]"
             >
               To Date
             </label>
@@ -168,7 +168,7 @@ export function EventFilters({ filters, onChange, onReset }: EventFiltersProps) 
               type="date"
               value={filters.endDate ?? ''}
               onChange={(e) => updateField('endDate', e.target.value)}
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-2 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-2 py-2 text-xs text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
         </div>

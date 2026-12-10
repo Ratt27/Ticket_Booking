@@ -1,7 +1,35 @@
 @import "tailwindcss";
 
+@theme {
+  --color-alabaster: #FAF8F5;
+  --color-stone-soft: #F2EFE9;
+  --color-stone-border: #E2DDD5;
+  --color-charcoal: #1F1D1A;
+  --color-warm-gray: #6E685F;
+  --color-terracotta: #C85A32;
+  --color-terracotta-deep: #A84724;
+}
+
+:root {
+  --bg-page: #FAF8F5;
+  --bg-surface: #F2EFE9;
+  --border-subtle: #E2DDD5;
+  --text-primary: #1F1D1A;
+  --text-secondary: #6E685F;
+  --accent-primary: #C85A32;
+  --accent-hover: #A84724;
+  --text-on-accent: #FFFFFF;
+}
+
 @layer base {
+  html,
   body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--accent-primary);
   }
 }

@@ -119,17 +119,17 @@ export function EventsDashboard() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <section className="relative overflow-hidden rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 p-6 sm:p-8">
+      <section className="relative overflow-hidden rounded-3xl border border-[#E2DDD5] bg-gradient-to-br from-[#F2EFE9] via-[#FAF8F5] to-[#EFE8DE] p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-300">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#C85A32]/30 bg-[#C85A32]/10 px-3 py-1 text-xs font-semibold text-[#8F3718]">
               <Sparkles className="h-3.5 w-3.5" />
               <span>Live Event Marketplace</span>
             </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1F1D1A] sm:text-4xl">
               Upcoming Live Experiences
             </h1>
-            <p className="mt-2 text-sm text-slate-300 sm:text-base">
+            <p className="mt-2 text-sm text-[#6E685F] sm:text-base">
               Browse curated concerts, tech conferences, championship sports, and theatre shows.
               Instant seat confirmation with transparent pricing.
             </p>
@@ -139,7 +139,7 @@ export function EventsDashboard() {
             <button
               type="button"
               onClick={() => setCreatingEvent(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-500"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#C85A32] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724]"
             >
               <Plus className="h-4 w-4" />
               <span>Create Event</span>
@@ -151,9 +151,9 @@ export function EventsDashboard() {
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="flex items-center gap-2.5 rounded-xl border border-[#2E6648]/30 bg-[#2E6648]/10 px-4 py-3 text-sm font-medium text-[#1F4A33]"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E6648]" />
           <span>{toast}</span>
         </div>
       )}
@@ -167,7 +167,7 @@ export function EventsDashboard() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+          className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-4 py-3 text-sm font-medium text-[#8A261B]"
         >
           {error}
         </div>
@@ -178,15 +178,15 @@ export function EventsDashboard() {
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-72 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"
+              className="h-72 animate-pulse rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9]"
             />
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
-          <CalendarDays className="mb-3 h-10 w-10 text-slate-600" />
-          <h2 className="text-lg font-semibold text-slate-200">No events match your criteria</h2>
-          <p className="mt-1 text-sm text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E2DDD5] bg-[#F2EFE9]/70 px-6 py-16 text-center">
+          <CalendarDays className="mb-3 h-10 w-10 text-[#6E685F]" />
+          <h2 className="text-lg font-semibold text-[#1F1D1A]">No events match your criteria</h2>
+          <p className="mt-1 text-sm text-[#6E685F]">
             Try clearing your search filters or check back soon for newly announced events.
           </p>
         </div>

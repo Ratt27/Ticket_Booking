@@ -85,17 +85,19 @@ export function AdminConsolePage() {
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
+          <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#A84724]">
             <ShieldCheck className="h-4 w-4" />
             <span>Administrator Operations</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">Event Management</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#1F1D1A]">
+            Event Management
+          </h1>
         </div>
 
         <button
           type="button"
           onClick={() => setCreating(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#C85A32] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724]"
         >
           <Plus className="h-4 w-4" />
           <span>Add Event</span>
@@ -105,9 +107,9 @@ export function AdminConsolePage() {
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="flex items-center gap-2.5 rounded-xl border border-[#2E6648]/30 bg-[#2E6648]/10 px-4 py-3 text-sm font-medium text-[#1F4A33]"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E6648]" />
           <span>{toast}</span>
         </div>
       )}
@@ -115,16 +117,16 @@ export function AdminConsolePage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+          className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-4 py-3 text-sm font-medium text-[#8A261B]"
         >
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 shadow-xl">
+      <div className="overflow-hidden rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 bg-slate-950/70 text-xs uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-[#E2DDD5] bg-[#EAE4DB] text-xs uppercase tracking-wider text-[#6E685F]">
               <tr>
                 <th className="px-4 py-3.5">Code</th>
                 <th className="px-4 py-3.5">Event &amp; Venue</th>
@@ -135,16 +137,16 @@ export function AdminConsolePage() {
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-[#E2DDD5]">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-[#6E685F]">
                     Loading events...
                   </td>
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-10 text-center text-[#6E685F]">
                     No events found. Click &ldquo;Add Event&rdquo; to create your first event.
                   </td>
                 </tr>
@@ -152,32 +154,32 @@ export function AdminConsolePage() {
                 events.map((evt) => {
                   const past = isEventPast(evt.dateTime);
                   return (
-                    <tr key={evt.id} className="transition hover:bg-slate-800/35">
-                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-indigo-300">
+                    <tr key={evt.id} className="transition hover:bg-[#FAF8F5]/70">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs font-semibold text-[#8F3718]">
                         {evt.eventCode}
                       </td>
                       <td className="px-4 py-3.5">
-                        <p className="font-semibold text-white">{evt.name}</p>
-                        <p className="text-xs text-slate-400">{evt.venue}</p>
+                        <p className="font-semibold text-[#1F1D1A]">{evt.name}</p>
+                        <p className="text-xs text-[#6E685F]">{evt.venue}</p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 capitalize text-slate-300">
+                      <td className="whitespace-nowrap px-4 py-3.5 capitalize text-[#1F1D1A]">
                         {evt.category}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-slate-300">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-[#6E685F]">
                         <span>{formatEventDate(evt.dateTime)}</span>
                         {past && (
-                          <span className="ml-2 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-slate-400">
+                          <span className="ml-2 rounded border border-[#E2DDD5] bg-[#FAF8F5] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#6E685F]">
                             Past
                           </span>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-white">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#1F1D1A]">
                         {formatCurrency(evt.price)}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
                         <span
                           className={`font-semibold ${
-                            evt.seatsAvailable === 0 ? 'text-rose-400' : 'text-emerald-400'
+                            evt.seatsAvailable === 0 ? 'text-[#8A261B]' : 'text-[#1F4A33]'
                           }`}
                         >
                           {evt.seatsAvailable}
@@ -188,7 +190,7 @@ export function AdminConsolePage() {
                           <button
                             type="button"
                             onClick={() => setAddSeatsEvent(evt)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#2E6648]/30 bg-[#2E6648]/10 px-2.5 py-1.5 text-xs font-semibold text-[#1F4A33] transition hover:bg-[#2E6648]/20"
                           >
                             <PlusCircle className="h-3.5 w-3.5" />
                             Add Seats
@@ -196,7 +198,7 @@ export function AdminConsolePage() {
                           <button
                             type="button"
                             onClick={() => setEditingEvent(evt)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:border-indigo-500/50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-1.5 text-xs font-semibold text-[#1F1D1A] transition hover:border-[#C85A32]/50 hover:text-[#A84724]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Edit
@@ -204,7 +206,7 @@ export function AdminConsolePage() {
                           <button
                             type="button"
                             onClick={() => handleDelete(evt)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#B43C2E]/30 bg-[#B43C2E]/10 px-2.5 py-1.5 text-xs font-semibold text-[#8A261B] transition hover:bg-[#B43C2E]/20"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Delete

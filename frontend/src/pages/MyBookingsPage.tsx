@@ -67,20 +67,20 @@ export function MyBookingsPage() {
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">My Bookings</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#1F1D1A]">My Bookings</h1>
+          <p className="mt-1 text-sm text-[#6E685F]">
             Track your upcoming tickets, booking receipts, and cancellations.
           </p>
         </div>
 
         <div className="flex gap-3">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-center">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400">Active Bookings</p>
-            <p className="text-xl font-bold text-emerald-400">{confirmedCount}</p>
+          <div className="rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] px-4 py-2.5 text-center shadow-sm">
+            <p className="text-[11px] uppercase tracking-wider text-[#6E685F]">Active Bookings</p>
+            <p className="text-xl font-bold text-[#1F4A33]">{confirmedCount}</p>
           </div>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-center">
-            <p className="text-[11px] uppercase tracking-wider text-slate-400">Total Confirmed</p>
-            <p className="text-xl font-bold text-white">{formatCurrency(totalConfirmedSpend)}</p>
+          <div className="rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] px-4 py-2.5 text-center shadow-sm">
+            <p className="text-[11px] uppercase tracking-wider text-[#6E685F]">Total Confirmed</p>
+            <p className="text-xl font-bold text-[#1F1D1A]">{formatCurrency(totalConfirmedSpend)}</p>
           </div>
         </div>
       </div>
@@ -88,9 +88,9 @@ export function MyBookingsPage() {
       {toast && (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-200"
+          className="flex items-center gap-2.5 rounded-xl border border-[#2E6648]/30 bg-[#2E6648]/10 px-4 py-3 text-sm font-medium text-[#1F4A33]"
         >
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#2E6648]" />
           <span>{toast}</span>
         </div>
       )}
@@ -98,7 +98,7 @@ export function MyBookingsPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+          className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-4 py-3 text-sm font-medium text-[#8A261B]"
         >
           {error}
         </div>
@@ -109,20 +109,20 @@ export function MyBookingsPage() {
           {[1, 2].map((n) => (
             <div
               key={n}
-              className="h-36 animate-pulse rounded-2xl border border-slate-800 bg-slate-900/60"
+              className="h-36 animate-pulse rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9]"
             />
           ))}
         </div>
       ) : bookings.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
-          <Ticket className="mb-3 h-10 w-10 text-slate-600" />
-          <h2 className="text-lg font-semibold text-slate-200">No bookings yet</h2>
-          <p className="mt-1 text-sm text-slate-400">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#E2DDD5] bg-[#F2EFE9]/70 px-6 py-16 text-center">
+          <Ticket className="mb-3 h-10 w-10 text-[#6E685F]" />
+          <h2 className="text-lg font-semibold text-[#1F1D1A]">No bookings yet</h2>
+          <p className="mt-1 text-sm text-[#6E685F]">
             Browse upcoming events and reserve your seats in seconds.
           </p>
           <Link
             to="/"
-            className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+            className="mt-4 rounded-xl bg-[#C85A32] px-4 py-2 text-sm font-semibold text-[#FFFFFF] transition-colors duration-150 hover:bg-[#A84724]"
           >
             Explore Events
           </Link>
@@ -137,7 +137,7 @@ export function MyBookingsPage() {
             return (
               <article
                 key={booking.id}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] p-5 shadow-sm sm:flex-row sm:items-center"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -146,14 +146,14 @@ export function MyBookingsPage() {
                     >
                       {booking.event.category}
                     </span>
-                    <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs text-slate-300">
+                    <span className="rounded border border-[#E2DDD5] bg-[#FAF8F5] px-2 py-0.5 font-mono text-xs text-[#6E685F]">
                       {booking.event.eventCode}
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase ${
                         booking.status === 'confirmed'
-                          ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                          : 'border-rose-500/30 bg-rose-500/15 text-rose-300'
+                          ? 'border-[#2E6648]/30 bg-[#2E6648]/12 text-[#1F4A33]'
+                          : 'border-[#B43C2E]/30 bg-[#B43C2E]/12 text-[#8A261B]'
                       }`}
                     >
                       {booking.status === 'confirmed' ? (
@@ -165,30 +165,30 @@ export function MyBookingsPage() {
                     </span>
                   </div>
 
-                  <h2 className="text-lg font-bold text-white">{booking.event.name}</h2>
+                  <h2 className="text-lg font-bold text-[#1F1D1A]">{booking.event.name}</h2>
 
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-400">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#6E685F]">
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-indigo-400" />
+                      <MapPin className="h-4 w-4 text-[#C85A32]" />
                       {booking.event.venue}
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Calendar className="h-4 w-4 text-indigo-400" />
+                      <Calendar className="h-4 w-4 text-[#C85A32]" />
                       {formatEventDate(booking.event.dateTime)}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#6E685F]">
                     Booked on {formatEventDate(booking.bookedAt)}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-5 border-t border-slate-800 pt-4 sm:border-t-0 sm:pt-0">
+                <div className="flex items-center justify-between gap-5 border-t border-[#E2DDD5] pt-4 sm:border-t-0 sm:pt-0">
                   <div className="text-left sm:text-right">
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[#6E685F]">
                       {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
                     </p>
-                    <p className="text-xl font-extrabold text-white">
+                    <p className="text-xl font-extrabold text-[#1F1D1A]">
                       {formatCurrency(booking.totalPrice)}
                     </p>
                   </div>
@@ -198,12 +198,12 @@ export function MyBookingsPage() {
                       type="button"
                       disabled={cancellingId === booking.id}
                       onClick={() => handleCancel(booking)}
-                      className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/25 disabled:opacity-50"
+                      className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-4 py-2 text-sm font-semibold text-[#8A261B] transition hover:bg-[#B43C2E]/20 disabled:opacity-50"
                     >
                       {cancellingId === booking.id ? 'Cancelling...' : 'Cancel'}
                     </button>
                   ) : (
-                    <span className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-500">
+                    <span className="rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#6E685F]">
                       {booking.status === 'cancelled' ? 'Cancelled' : 'Event Started'}
                     </span>
                   )}

@@ -45,33 +45,33 @@ export function AuthPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-12">
-      <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 right-1/4 h-96 w-96 rounded-full bg-fuchsia-600/15 blur-3xl" />
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF8F5] px-4 py-12">
+      <div className="pointer-events-none absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-[#C85A32]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 right-1/4 h-96 w-96 rounded-full bg-[#E2DDD5]/60 blur-3xl" />
 
       <div className="relative w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-600 shadow-xl shadow-indigo-500/30">
-            <Ticket className="h-7 w-7 text-white" />
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C85A32] shadow-lg shadow-[#C85A32]/25">
+            <Ticket className="h-7 w-7 text-[#FFFFFF]" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">EventHub</h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#1F1D1A]">EventHub</h1>
+          <p className="mt-2 text-sm text-[#6E685F]">
             Discover concerts, conferences, sports, and live theatre in seconds.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/85 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
-          <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-950 p-1">
+        <div className="rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] p-6 shadow-xl shadow-[#1F1D1A]/5 sm:p-8">
+          <div className="mb-6 grid grid-cols-2 rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] p-1">
             <button
               type="button"
               onClick={() => {
                 setMode('login');
                 setError(null);
               }}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg py-2 text-sm font-semibold transition-colors duration-150 ${
                 mode === 'login'
-                  ? 'bg-indigo-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#C85A32] text-[#FFFFFF] shadow-sm'
+                  : 'text-[#6E685F] hover:text-[#1F1D1A]'
               }`}
             >
               Sign In
@@ -82,10 +82,10 @@ export function AuthPage() {
                 setMode('register');
                 setError(null);
               }}
-              className={`rounded-lg py-2 text-sm font-semibold transition ${
+              className={`rounded-lg py-2 text-sm font-semibold transition-colors duration-150 ${
                 mode === 'register'
-                  ? 'bg-indigo-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#C85A32] text-[#FFFFFF] shadow-sm'
+                  : 'text-[#6E685F] hover:text-[#1F1D1A]'
               }`}
             >
               Create Account
@@ -95,11 +95,11 @@ export function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-slate-300">
+                <label htmlFor="auth-name" className="mb-1.5 block text-xs font-medium text-[#1F1D1A]">
                   Full Name
                 </label>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E685F]" />
                   <input
                     id="auth-name"
                     type="text"
@@ -107,18 +107,18 @@ export function AuthPage() {
                     placeholder="Alex Rivera"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] py-2.5 pl-10 pr-3 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="auth-email" className="mb-1.5 block text-xs font-medium text-[#1F1D1A]">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E685F]" />
                 <input
                   id="auth-email"
                   type="email"
@@ -126,17 +126,17 @@ export function AuthPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] py-2.5 pl-10 pr-3 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="auth-password" className="mb-1.5 block text-xs font-medium text-slate-300">
+              <label htmlFor="auth-password" className="mb-1.5 block text-xs font-medium text-[#1F1D1A]">
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E685F]" />
                 <input
                   id="auth-password"
                   type="password"
@@ -145,7 +145,7 @@ export function AuthPage() {
                   placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] py-2.5 pl-10 pr-3 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
                 />
               </div>
             </div>
@@ -153,7 +153,7 @@ export function AuthPage() {
             {error && (
               <p
                 role="alert"
-                className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-300"
+                className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-3.5 py-2.5 text-sm font-medium text-[#8A261B]"
               >
                 {error}
               </p>
@@ -162,7 +162,7 @@ export function AuthPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C85A32] py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724] disabled:opacity-60"
             >
               <span>
                 {submitting
@@ -175,9 +175,9 @@ export function AuthPage() {
             </button>
           </form>
 
-          <div className="mt-6 border-t border-slate-800 pt-5">
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-slate-400">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+          <div className="mt-6 border-t border-[#E2DDD5] pt-5">
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-[#6E685F]">
+              <Sparkles className="h-3.5 w-3.5 text-[#C85A32]" />
               <span>Quick Demo Access (Seeded Accounts)</span>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -185,7 +185,7 @@ export function AuthPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => quickLogin('alex@eventhub.com', 'User@123')}
-                className="rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2 text-xs font-medium text-slate-200 transition hover:border-indigo-500/50 hover:bg-slate-800"
+                className="rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1F1D1A] transition-colors duration-150 hover:border-[#C85A32]/50 hover:bg-[#EAE4DB]"
               >
                 Demo User
               </button>
@@ -193,7 +193,7 @@ export function AuthPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => quickLogin('admin@eventhub.com', 'Admin@123')}
-                className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+                className="rounded-xl border border-[#C85A32]/35 bg-[#C85A32]/10 px-3 py-2 text-xs font-semibold text-[#8F3718] transition-colors duration-150 hover:bg-[#C85A32]/20"
               >
                 Demo Admin
               </button>

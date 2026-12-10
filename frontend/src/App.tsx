@@ -11,8 +11,8 @@ export function AppRoutes() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F5] text-[#1F1D1A]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C85A32] border-t-transparent" />
       </div>
     );
   }
@@ -26,7 +26,7 @@ export function AppRoutes() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1F1D1A]">
       <Navbar />
       <Routes>
         <Route path="/" element={<EventsDashboard />} />

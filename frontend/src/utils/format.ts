@@ -29,28 +29,28 @@ export function getCategoryStyles(category: string): {
   switch (category.toLowerCase()) {
     case 'concert':
       return {
-        badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30',
-        accent: 'from-fuchsia-500 via-purple-500 to-indigo-500',
+        badge: 'bg-[#C85A32]/12 text-[#8F3718] border-[#C85A32]/30',
+        accent: 'from-[#C85A32] via-[#D96D45] to-[#A84724]',
       };
     case 'conference':
       return {
-        badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-        accent: 'from-sky-500 via-cyan-500 to-blue-600',
+        badge: 'bg-[#465E54]/12 text-[#2E4039] border-[#465E54]/30',
+        accent: 'from-[#465E54] via-[#5E7A6E] to-[#3B5148]',
       };
     case 'sports':
       return {
-        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        accent: 'from-emerald-500 via-teal-500 to-cyan-600',
+        badge: 'bg-[#2E6648]/12 text-[#1F4A33] border-[#2E6648]/30',
+        accent: 'from-[#2E6648] via-[#3F805D] to-[#235239]',
       };
     case 'theatre':
       return {
-        badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-        accent: 'from-amber-500 via-orange-500 to-rose-500',
+        badge: 'bg-[#945D14]/12 text-[#6B420A] border-[#945D14]/30',
+        accent: 'from-[#A86B19] via-[#C48228] to-[#8C5610]',
       };
     default:
       return {
-        badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-        accent: 'from-indigo-500 via-violet-500 to-purple-500',
+        badge: 'bg-[#6E685F]/15 text-[#45413B] border-[#6E685F]/30',
+        accent: 'from-[#6E685F] via-[#8A8378] to-[#57524A]',
       };
   }
 }

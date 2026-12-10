@@ -69,21 +69,21 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1D1A]/55 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="event-form-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-700/80 bg-slate-900 p-6 shadow-2xl">
+      <div className="w-full max-w-lg rounded-2xl border border-[#E2DDD5] bg-[#F2EFE9] p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
-          <h2 id="event-form-title" className="text-xl font-bold text-white">
+          <h2 id="event-form-title" className="text-xl font-bold text-[#1F1D1A]">
             {isEditing ? 'Update Event' : 'Create New Event'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1.5 text-[#6E685F] transition hover:bg-[#E8E3DA] hover:text-[#1F1D1A]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -92,7 +92,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="evt-code" className="mb-1 block text-xs font-medium text-slate-300">
+              <label htmlFor="evt-code" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
                 Event Code
               </label>
               <input
@@ -102,19 +102,19 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 placeholder="EVT-2026-01"
                 value={eventCode}
                 onChange={(e) => setEventCode(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
 
             <div>
-              <label htmlFor="evt-category" className="mb-1 block text-xs font-medium text-slate-300">
+              <label htmlFor="evt-category" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
                 Category
               </label>
               <select
                 id="evt-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm capitalize text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm capitalize text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               >
                 {CATEGORY_OPTIONS.map((cat) => (
                   <option key={cat} value={cat}>
@@ -126,7 +126,7 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
           </div>
 
           <div>
-            <label htmlFor="evt-name" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="evt-name" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
               Event Name
             </label>
             <input
@@ -136,12 +136,12 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
               placeholder="Symphony Under the Stars"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
 
           <div>
-            <label htmlFor="evt-venue" className="mb-1 block text-xs font-medium text-slate-300">
+            <label htmlFor="evt-venue" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
               Venue
             </label>
             <input
@@ -151,13 +151,13 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
               placeholder="Grand Amphitheatre"
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] placeholder-[#6E685F]/75 focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="sm:col-span-1">
-              <label htmlFor="evt-price" className="mb-1 block text-xs font-medium text-slate-300">
+              <label htmlFor="evt-price" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
                 Price ($)
               </label>
               <input
@@ -168,12 +168,12 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
 
             <div className="sm:col-span-1">
-              <label htmlFor="evt-seats" className="mb-1 block text-xs font-medium text-slate-300">
+              <label htmlFor="evt-seats" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
                 Seats Available
               </label>
               <input
@@ -184,12 +184,12 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 required
                 value={seatsAvailable}
                 onChange={(e) => setSeatsAvailable(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-sm text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
 
             <div className="sm:col-span-1">
-              <label htmlFor="evt-datetime" className="mb-1 block text-xs font-medium text-slate-300">
+              <label htmlFor="evt-datetime" className="mb-1 block text-xs font-medium text-[#1F1D1A]">
                 Date &amp; Time
               </label>
               <input
@@ -198,13 +198,16 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
                 required
                 value={dateTime}
                 onChange={(e) => setDateTime(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-2.5 py-2 text-xs text-[#1F1D1A] focus:border-[#C85A32] focus:outline-none focus:ring-1 focus:ring-[#C85A32]"
               />
             </div>
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">
+            <p
+              role="alert"
+              className="rounded-xl border border-[#B43C2E]/35 bg-[#B43C2E]/10 px-3 py-2 text-sm font-medium text-[#8A261B]"
+            >
               {error}
             </p>
           )}
@@ -213,14 +216,14 @@ export function EventFormModal({ initialEvent, onClose, onSubmit }: EventFormMod
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800"
+              className="rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-4 py-2 text-sm font-semibold text-[#1F1D1A] transition-colors duration-150 hover:bg-[#E8E3DA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 disabled:opacity-60"
+              className="rounded-xl bg-[#C85A32] px-5 py-2 text-sm font-semibold text-[#FFFFFF] shadow-sm shadow-[#C85A32]/25 transition-colors duration-150 hover:bg-[#A84724] disabled:opacity-60"
             >
               {submitting ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Event'}
             </button>
