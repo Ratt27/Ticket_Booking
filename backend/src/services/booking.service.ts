@@ -9,13 +9,13 @@ export class BookingService {
     private readonly eventRepository: EventRepository
   ) {}
 
-  bookTickets(
+  async bookTickets(
     userId: string,
     eventId: string,
     tickets: number,
     seatIds?: string[]
-  ): { booking: BookingRecord; event: EventRecord } {
-    const event = this.eventRepository.findById(eventId);
+  ): Promise<{ booking: BookingRecord; event: EventRecord }> {
+    const event = await this.eventRepository.findById(eventId);
     if (!event) {
       throw new NotFoundError('Event not found');
     }
@@ -50,23 +50,23 @@ export class BookingService {
     });
   }
 
-  addSeats(eventId: string, seats: number): EventRecord {
-    const updated = this.eventRepository.addSeats(eventId, seats);
+  async addSeats(eventId: string, seats: number): Promise<EventRecord> {
+    const updated = await this.eventRepository.addSeats(eventId, seats);
     if (!updated) {
       throw new NotFoundError('Event not found');
     }
     return updated;
   }
 
-  getUserBookings(userId: string): BookingWithEvent[] {
+  async getUserBookings(userId: string): Promise<BookingWithEvent[]> {
     return this.bookingRepository.findByUserIdWithEvent(userId);
   }
 
-  cancelBooking(
+  async cancelBooking(
     userId: string,
     bookingId: string
-  ): { booking: BookingRecord; event: EventRecord } {
-    const booking = this.bookingRepository.findById(bookingId);
+  ): Promise<{ booking: BookingRecord; event: EventRecord }> {
+    const booking = await this.bookingRepository.findById(bookingId);
     if (!booking) {
       throw new NotFoundError('Booking not found');
     }
@@ -79,7 +79,7 @@ export class BookingService {
       throw new ConflictError('Booking is already cancelled');
     }
 
-    const event = this.eventRepository.findById(booking.eventId);
+    const event = await this.eventRepository.findById(booking.eventId);
     if (!event) {
       throw new NotFoundError('Associated event not found');
     }

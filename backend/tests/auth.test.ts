@@ -1,33 +1,33 @@
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import bcrypt from 'bcryptjs';
+import type { Express } from 'express';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
-import { initDatabase } from '../src/db/database';
-import type Database from 'better-sqlite3';
-import type { Express } from 'express';
+import { connectDatabase, disconnectDatabase } from '../src/db/database';
+import { BookingModel, EventModel, UserModel } from '../src/models/schemas';
 
 describe('Auth API (/api/auth)', () => {
-  let dbPath: string;
-  let db: Database.Database;
+  let mongod: MongoMemoryServer;
   let app: Express;
 
-  beforeAll(() => {
-    dbPath = path.join(os.tmpdir(), `event-booking-auth-test-${Date.now()}.sqlite`);
-    db = initDatabase(dbPath);
-    app = createApp(db);
+  beforeAll(async () => {
+    mongod = await MongoMemoryServer.create();
+    await connectDatabase(mongod.getUri());
+    app = createApp();
   });
 
-  beforeEach(() => {
-    db.exec('DELETE FROM bookings; DELETE FROM events; DELETE FROM users;');
+  beforeEach(async () => {
+    await Promise.all([
+      BookingModel.deleteMany({}),
+      EventModel.deleteMany({}),
+      UserModel.deleteMany({}),
+    ]);
   });
 
-  afterAll(() => {
-    db.close();
-    if (fs.existsSync(dbPath)) {
-      fs.unlinkSync(dbPath);
-    }
+  afterAll(async () => {
+    await disconnectDatabase();
+    await mongod.stop();
   });
 
   describe('POST /api/auth/register', () => {
@@ -143,6 +143,24 @@ describe('Auth API (/api/auth)', () => {
 
       expect(res.status).toBe(400);
       expect(res.body.error).toBeDefined();
+    });
+
+    it('falls back safely to user role when a MongoDB user document has no role field', async () => {
+      const passwordHash = await bcrypt.hash('DynamicPass1', 10);
+      await UserModel.collection.insertOne({
+        name: 'Legacy User',
+        email: 'dynamic.user@example.com',
+        passwordHash,
+        createdAt: new Date(),
+      });
+
+      const res = await request(app).post('/api/auth/login').send({
+        email: 'dynamic.user@example.com',
+        password: 'DynamicPass1',
+      });
+
+      expect(res.status).toBe(200);
+      expect(res.body.user.role).toBe('user');
     });
   });
 

@@ -57,17 +57,17 @@ export class EventController {
 
   list = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const includePast = req.query.includePast === 'true';
-    const events = this.eventService.listEvents(includePast);
+    const events = await this.eventService.listEvents(includePast);
     res.status(200).json({ events });
   };
 
   getById = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const event = this.eventService.getEventById(String(req.params.id));
+    const event = await this.eventService.getEventById(String(req.params.id));
     res.status(200).json({ event });
   };
 
   search = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    const events = this.eventService.searchEvents({
+    const events = await this.eventService.searchEvents({
       q: typeof req.query.q === 'string' && req.query.q.trim() ? req.query.q : undefined,
       name: typeof req.query.name === 'string' && req.query.name.trim() ? req.query.name : undefined,
       venue:
@@ -88,18 +88,18 @@ export class EventController {
 
   create = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const parsed = createEventSchema.parse(req.body);
-    const event = this.eventService.createEvent(parsed);
+    const event = await this.eventService.createEvent(parsed);
     res.status(201).json({ event });
   };
 
   update = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     const parsed = updateEventSchema.parse(req.body);
-    const event = this.eventService.updateEvent(String(req.params.id), parsed);
+    const event = await this.eventService.updateEvent(String(req.params.id), parsed);
     res.status(200).json({ event });
   };
 
   remove = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    this.eventService.deleteEvent(String(req.params.id));
+    await this.eventService.deleteEvent(String(req.params.id));
     res.status(200).json({ message: 'Event deleted successfully' });
   };
 }

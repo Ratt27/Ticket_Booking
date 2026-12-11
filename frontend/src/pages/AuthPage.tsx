@@ -1,9 +1,11 @@
 import { ArrowRight, Lock, Mail, Sparkles, Ticket, User } from 'lucide-react';
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function AuthPage() {
   const { login, register } = useAuth();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -17,11 +19,12 @@ export function AuthPage() {
     setSubmitting(true);
 
     try {
-      if (mode === 'login') {
-        await login(email, password);
-      } else {
-        await register(name, email, password);
-      }
+      const authenticatedUser =
+        mode === 'login'
+          ? await login(email, password)
+          : await register(name, email, password);
+
+      navigate(authenticatedUser.role === 'admin' ? '/admin' : '/', { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -29,19 +32,11 @@ export function AuthPage() {
     }
   };
 
-  const quickLogin = async (demoEmail: string, demoPass: string) => {
+  const fillDemoCredentials = (demoEmail: string, demoPass: string) => {
     setError(null);
     setMode('login');
     setEmail(demoEmail);
     setPassword(demoPass);
-    setSubmitting(true);
-    try {
-      await login(demoEmail, demoPass);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Demo login failed');
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   return (
@@ -187,13 +182,13 @@ export function AuthPage() {
           <div className="mt-6 border-t border-dashed border-[#D6CFC3] pt-5">
             <div className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-[#6E685F]">
               <Sparkles className="h-3.5 w-3.5 text-[#C85A32]" strokeWidth={1.75} />
-              <span>Quick Demo Access (Seeded Accounts)</span>
+              <span>Fill Demo Credentials (Seeded Accounts)</span>
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => quickLogin('alex@eventhub.com', 'User@123')}
+                onClick={() => fillDemoCredentials('alex@eventhub.com', 'User@123')}
                 className="rounded-[8px] border border-[#E2DDD5] bg-[#FAF8F5] px-3 py-2 text-xs font-semibold text-[#1F1D1A] transition-colors duration-150 hover:border-[#C85A32]/50 hover:bg-[#EAE4DB]"
               >
                 Demo User
@@ -201,7 +196,7 @@ export function AuthPage() {
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => quickLogin('admin@eventhub.com', 'Admin@123')}
+                onClick={() => fillDemoCredentials('admin@eventhub.com', 'Admin@123')}
                 className="rounded-[8px] border border-[#C85A32]/35 bg-[#C85A32]/10 px-3 py-2 text-xs font-semibold text-[#8F3718] transition-colors duration-150 hover:bg-[#C85A32]/20"
               >
                 Demo Admin

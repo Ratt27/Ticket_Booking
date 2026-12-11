@@ -1,76 +1,35 @@
-import type Database from 'better-sqlite3';
-import crypto from 'node:crypto';
-import type { PublicUser, User, UserRole } from '../models/types';
-
-interface UserRow {
-  id: string;
-  name: string;
-  email: string;
-  password_hash: string;
-  role: UserRole;
-  created_at: string;
-}
-
-function mapRowToUser(row: UserRow): User {
-  return {
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    passwordHash: row.password_hash,
-    role: row.role,
-    createdAt: row.created_at,
-  };
-}
-
-export function toPublicUser(user: User): PublicUser {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    createdAt: user.createdAt,
-  };
-}
+import mongoose from 'mongoose';
+import { mapDocToUser } from '../db/mappers';
+import { UserModel } from '../models/schemas';
+import type { User, UserRole } from '../models/types';
 
 export class UserRepository {
-  constructor(private readonly db: Database.Database) {}
-
-  findByEmail(email: string): User | null {
-    const row = this.db
-      .prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = ?')
-      .get(email.trim().toLowerCase()) as UserRow | undefined;
-
-    return row ? mapRowToUser(row) : null;
+  async findByEmail(email: string): Promise<User | null> {
+    const doc = await UserModel.findOne({ email: email.trim().toLowerCase() }).lean().exec();
+    return doc ? mapDocToUser(doc) : null;
   }
 
-  findById(id: string): User | null {
-    const row = this.db
-      .prepare('SELECT id, name, email, password_hash, role, created_at FROM users WHERE id = ?')
-      .get(id) as UserRow | undefined;
-
-    return row ? mapRowToUser(row) : null;
+  async findById(id: string): Promise<User | null> {
+    if (!mongoose.isValidObjectId(id)) {
+      return null;
+    }
+    const doc = await UserModel.findById(id).lean().exec();
+    return doc ? mapDocToUser(doc) : null;
   }
 
-  create(data: { name: string; email: string; passwordHash: string; role?: UserRole }): User {
-    const id = crypto.randomUUID();
-    const createdAt = new Date().toISOString();
-    const role: UserRole = data.role ?? 'user';
-    const normalizedEmail = data.email.trim().toLowerCase();
-
-    this.db
-      .prepare(
-        `INSERT INTO users (id, name, email, password_hash, role, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      )
-      .run(id, data.name.trim(), normalizedEmail, data.passwordHash, role, createdAt);
-
-    return {
-      id,
+  async create(data: {
+    name: string;
+    email: string;
+    passwordHash: string;
+    role?: UserRole;
+  }): Promise<User> {
+    const doc = await UserModel.create({
       name: data.name.trim(),
-      email: normalizedEmail,
+      email: data.email.trim().toLowerCase(),
       passwordHash: data.passwordHash,
-      role,
-      createdAt,
-    };
+      role: data.role ?? 'user',
+    });
+
+    return mapDocToUser(doc.toObject());
   }
 }

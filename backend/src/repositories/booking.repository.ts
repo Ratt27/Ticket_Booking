@@ -1,192 +1,174 @@
-import type Database from 'better-sqlite3';
-import crypto from 'node:crypto';
-import { type EventRow, mapRowToEvent, parseSeatIds } from '../db/mappers';
-import type { BookingRecord, BookingStatus, BookingWithEvent, EventRecord } from '../models/types';
+import mongoose from 'mongoose';
+import { mapDocToBooking, mapDocToEvent } from '../db/mappers';
+import { BookingModel, type EventDoc, EventModel } from '../models/schemas';
+import type { BookingRecord, BookingWithEvent, EventRecord } from '../models/types';
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 
-interface BookingRow {
-  id: string;
-  user_id: string;
-  event_id: string;
-  tickets: number;
-  seat_ids: string;
-  total_price: number;
-  booked_at: string;
-  status: BookingStatus;
-}
-
-interface BookingJoinedRow extends BookingRow {
-  event_code: string;
-  event_name: string;
-  event_venue: string;
-  event_category: string;
-  event_date_time: string;
-  event_price: number;
-}
-
-function mapRowToBooking(row: BookingRow): BookingRecord {
-  return {
-    id: row.id,
-    userId: row.user_id,
-    eventId: row.event_id,
-    tickets: row.tickets,
-    seatIds: parseSeatIds(row.seat_ids),
-    totalPrice: row.total_price,
-    bookedAt: row.booked_at,
-    status: row.status,
-  };
-}
-
 export class BookingRepository {
-  constructor(private readonly db: Database.Database) {}
+  private async getReservedSeatsForEvent(eventId: string | mongoose.Types.ObjectId): Promise<string[]> {
+    const rows = await BookingModel.find(
+      { eventId, status: 'confirmed' },
+      { seatIds: 1 }
+    )
+      .lean()
+      .exec();
 
-  private getReservedSeatsForEvent(eventId: string): string[] {
-    const rows = this.db
-      .prepare(`SELECT seat_ids FROM bookings WHERE event_id = ? AND status = 'confirmed'`)
-      .all(eventId) as Array<{ seat_ids: string }>;
-
-    return rows.flatMap((r) => parseSeatIds(r.seat_ids));
+    return rows.flatMap((r) => r.seatIds ?? []);
   }
 
-  findById(id: string): BookingRecord | null {
-    const row = this.db
-      .prepare('SELECT * FROM bookings WHERE id = ?')
-      .get(id) as BookingRow | undefined;
-    return row ? mapRowToBooking(row) : null;
+  async findById(id: string): Promise<BookingRecord | null> {
+    if (!mongoose.isValidObjectId(id)) {
+      return null;
+    }
+    const doc = await BookingModel.findById(id).lean().exec();
+    return doc ? mapDocToBooking(doc) : null;
   }
 
-  findByUserIdWithEvent(userId: string): BookingWithEvent[] {
-    const rows = this.db
-      .prepare(
-        `SELECT
-           b.id, b.user_id, b.event_id, b.tickets, b.seat_ids, b.total_price, b.booked_at, b.status,
-           e.event_code, e.name AS event_name, e.venue AS event_venue,
-           e.category AS event_category, e.date_time AS event_date_time, e.price AS event_price
-         FROM bookings b
-         INNER JOIN events e ON e.id = b.event_id
-         WHERE b.user_id = ?
-         ORDER BY b.booked_at DESC`
-      )
-      .all(userId) as BookingJoinedRow[];
+  async findByUserIdWithEvent(userId: string): Promise<BookingWithEvent[]> {
+    if (!mongoose.isValidObjectId(userId)) {
+      return [];
+    }
 
-    return rows.map((row) => ({
-      ...mapRowToBooking(row),
-      event: {
-        id: row.event_id,
-        eventCode: row.event_code,
-        name: row.event_name,
-        venue: row.event_venue,
-        category: row.event_category,
-        dateTime: row.event_date_time,
-        price: row.event_price,
-      },
-    }));
+    const docs = await BookingModel.find({ userId })
+      .sort({ bookedAt: -1 })
+      .populate<{ eventId: EventDoc | null }>('eventId')
+      .lean()
+      .exec();
+
+    const results: BookingWithEvent[] = [];
+    for (const doc of docs) {
+      if (!doc.eventId) continue;
+      const evt = doc.eventId;
+      results.push({
+        id: doc._id.toString(),
+        userId: doc.userId.toString(),
+        eventId: evt._id.toString(),
+        tickets: doc.tickets,
+        seatIds: doc.seatIds ?? [],
+        totalPrice: doc.totalPrice,
+        bookedAt: doc.bookedAt.toISOString(),
+        status: doc.status,
+        event: {
+          id: evt._id.toString(),
+          eventCode: evt.eventCode,
+          name: evt.name,
+          venue: evt.venue,
+          category: evt.category,
+          dateTime: evt.dateTime.toISOString(),
+          price: evt.price,
+        },
+      });
+    }
+
+    return results;
   }
 
-  createBookingAtomic(input: {
+  async createBookingAtomic(input: {
     userId: string;
     eventId: string;
     tickets: number;
     seatIds?: string[];
     totalPrice: number;
-  }): { booking: BookingRecord; event: EventRecord } {
-    const runTransaction = this.db.transaction(() => {
-      const requestedSeats = input.seatIds ?? [];
-      if (requestedSeats.length > 0) {
-        const alreadyReserved = new Set(this.getReservedSeatsForEvent(input.eventId));
-        const conflicts = requestedSeats.filter((seat) => alreadyReserved.has(seat));
-        if (conflicts.length > 0) {
-          throw new ConflictError(
-            `Seat(s) ${conflicts.join(', ')} are already reserved for this event`
-          );
-        }
-      }
+  }): Promise<{ booking: BookingRecord; event: EventRecord }> {
+    const requestedSeats = input.seatIds ?? [];
 
-      const now = new Date().toISOString();
-      const seatUpdate = this.db
-        .prepare(
-          `UPDATE events
-           SET seats_available = seats_available - ?, updated_at = ?
-           WHERE id = ? AND seats_available >= ?`
-        )
-        .run(input.tickets, now, input.eventId, input.tickets);
-
-      if (seatUpdate.changes === 0) {
-        throw new BadRequestError('Not enough seats available for this booking');
-      }
-
-      const bookingId = crypto.randomUUID();
-      this.db
-        .prepare(
-          `INSERT INTO bookings (id, user_id, event_id, tickets, seat_ids, total_price, booked_at, status)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')`
-        )
-        .run(
-          bookingId,
-          input.userId,
-          input.eventId,
-          input.tickets,
-          JSON.stringify(requestedSeats),
-          input.totalPrice,
-          now
+    if (requestedSeats.length > 0) {
+      const conflictDoc = await BookingModel.exists({
+        eventId: input.eventId,
+        status: 'confirmed',
+        seatIds: { $in: requestedSeats },
+      });
+      if (conflictDoc) {
+        throw new ConflictError(
+          `One or more selected seats (${requestedSeats.join(', ')}) are already reserved for this event`
         );
+      }
+    }
 
-      const bookingRow = this.db
-        .prepare('SELECT * FROM bookings WHERE id = ?')
-        .get(bookingId) as BookingRow;
-      const eventRow = this.db
-        .prepare('SELECT * FROM events WHERE id = ?')
-        .get(input.eventId) as EventRow;
+    const updatedEvent = await EventModel.findOneAndUpdate(
+      { _id: input.eventId, seatsAvailable: { $gte: input.tickets } },
+      { $inc: { seatsAvailable: -input.tickets } },
+      { returnDocument: 'after' }
+    )
+      .lean()
+      .exec();
 
+    if (!updatedEvent) {
+      throw new BadRequestError('Not enough seats available for this booking');
+    }
+
+    try {
+      const createdBooking = await BookingModel.create({
+        userId: input.userId,
+        eventId: input.eventId,
+        tickets: input.tickets,
+        seatIds: requestedSeats,
+        totalPrice: input.totalPrice,
+        bookedAt: new Date(),
+        status: 'confirmed',
+      });
+
+      const reservedSeats = await this.getReservedSeatsForEvent(input.eventId);
       return {
-        booking: mapRowToBooking(bookingRow),
-        event: mapRowToEvent(eventRow, this.getReservedSeatsForEvent(input.eventId)),
+        booking: mapDocToBooking(createdBooking.toObject()),
+        event: mapDocToEvent(updatedEvent, reservedSeats),
       };
-    });
+    } catch (error: unknown) {
+      // Roll back decremented seats if booking creation fails (e.g. concurrent seat conflict)
+      await EventModel.updateOne(
+        { _id: input.eventId },
+        { $inc: { seatsAvailable: input.tickets } }
+      ).exec();
 
-    return runTransaction();
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        (error as { code: number }).code === 11000
+      ) {
+        throw new ConflictError(
+          `One or more selected seats (${requestedSeats.join(', ')}) are already reserved for this event`
+        );
+      }
+      throw error;
+    }
   }
 
-  cancelBookingAtomic(bookingId: string): { booking: BookingRecord; event: EventRecord } {
-    const runTransaction = this.db.transaction(() => {
-      const bookingRow = this.db
-        .prepare('SELECT * FROM bookings WHERE id = ?')
-        .get(bookingId) as BookingRow | undefined;
+  async cancelBookingAtomic(
+    bookingId: string
+  ): Promise<{ booking: BookingRecord; event: EventRecord }> {
+    const updatedBooking = await BookingModel.findOneAndUpdate(
+      { _id: bookingId, status: 'confirmed' },
+      { $set: { status: 'cancelled' } },
+      { returnDocument: 'after' }
+    )
+      .lean()
+      .exec();
 
-      if (!bookingRow) {
+    if (!updatedBooking) {
+      const existing = await BookingModel.findById(bookingId).lean().exec();
+      if (!existing) {
         throw new NotFoundError('Booking not found');
       }
+      throw new ConflictError('Booking is already cancelled');
+    }
 
-      if (bookingRow.status === 'cancelled') {
-        throw new ConflictError('Booking is already cancelled');
-      }
+    const updatedEvent = await EventModel.findByIdAndUpdate(
+      updatedBooking.eventId,
+      { $inc: { seatsAvailable: updatedBooking.tickets } },
+      { returnDocument: 'after' }
+    )
+      .lean()
+      .exec();
 
-      const now = new Date().toISOString();
-      this.db
-        .prepare(`UPDATE bookings SET status = 'cancelled' WHERE id = ?`)
-        .run(bookingId);
+    if (!updatedEvent) {
+      throw new NotFoundError('Associated event not found');
+    }
 
-      this.db
-        .prepare(
-          `UPDATE events
-           SET seats_available = seats_available + ?, updated_at = ?
-           WHERE id = ?`
-        )
-        .run(bookingRow.tickets, now, bookingRow.event_id);
-
-      const updatedBooking = this.db
-        .prepare('SELECT * FROM bookings WHERE id = ?')
-        .get(bookingId) as BookingRow;
-      const updatedEvent = this.db
-        .prepare('SELECT * FROM events WHERE id = ?')
-        .get(bookingRow.event_id) as EventRow;
-
-      return {
-        booking: mapRowToBooking(updatedBooking),
-        event: mapRowToEvent(updatedEvent, this.getReservedSeatsForEvent(bookingRow.event_id)),
-      };
-    });
-
-    return runTransaction();
+    const reservedSeats = await this.getReservedSeatsForEvent(updatedBooking.eventId);
+    return {
+      booking: mapDocToBooking(updatedBooking),
+      event: mapDocToEvent(updatedEvent, reservedSeats),
+    };
   }
 }

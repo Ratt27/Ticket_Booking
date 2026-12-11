@@ -1,8 +1,9 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
+import { toPublicUser } from '../db/mappers';
 import type { JwtUserPayload, PublicUser } from '../models/types';
-import { toPublicUser, UserRepository } from '../repositories/user.repository';
+import { UserRepository } from '../repositories/user.repository';
 import { ConflictError, UnauthorizedError } from '../utils/errors';
 
 const BCRYPT_ROUNDS = 10;
@@ -16,13 +17,13 @@ export class AuthService {
   constructor(private readonly userRepository: UserRepository) {}
 
   async register(input: { name: string; email: string; password: string }): Promise<AuthResult> {
-    const existing = this.userRepository.findByEmail(input.email);
+    const existing = await this.userRepository.findByEmail(input.email);
     if (existing) {
       throw new ConflictError('A user with this email already exists');
     }
 
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
-    const user = this.userRepository.create({
+    const user = await this.userRepository.create({
       name: input.name,
       email: input.email,
       passwordHash,
@@ -37,7 +38,7 @@ export class AuthService {
   }
 
   async login(input: { email: string; password: string }): Promise<AuthResult> {
-    const user = this.userRepository.findByEmail(input.email);
+    const user = await this.userRepository.findByEmail(input.email);
     if (!user) {
       throw new UnauthorizedError('Invalid email or password');
     }
@@ -54,10 +55,10 @@ export class AuthService {
     };
   }
 
-  verifyToken(token: string): PublicUser {
+  async verifyToken(token: string): Promise<PublicUser> {
     try {
       const payload = jwt.verify(token, env.jwtSecret) as JwtUserPayload;
-      const user = this.userRepository.findById(payload.sub);
+      const user = await this.userRepository.findById(payload.sub);
       if (!user) {
         throw new UnauthorizedError('User no longer exists');
       }

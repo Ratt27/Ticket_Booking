@@ -4,7 +4,11 @@ import type { AuthService } from '../services/auth.service';
 import { ForbiddenError, UnauthorizedError } from '../utils/errors';
 
 export function createAuthMiddleware(authService: AuthService) {
-  function authenticate(req: AuthenticatedRequest, _res: Response, next: NextFunction): void {
+  async function authenticate(
+    req: AuthenticatedRequest,
+    _res: Response,
+    next: NextFunction
+  ): Promise<void> {
     const header = req.headers.authorization;
     if (!header || !header.startsWith('Bearer ')) {
       next(new UnauthorizedError('Missing or invalid Authorization header'));
@@ -18,7 +22,7 @@ export function createAuthMiddleware(authService: AuthService) {
     }
 
     try {
-      req.user = authService.verifyToken(token);
+      req.user = await authService.verifyToken(token);
       next();
     } catch (error) {
       next(error);

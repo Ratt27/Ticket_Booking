@@ -1,40 +1,56 @@
-import type { EventRecord } from '../models/types';
+import type { BookingDoc, EventDoc, UserDoc } from '../models/schemas';
+import type { BookingRecord, EventRecord, PublicUser, User, UserRole } from '../models/types';
 
-export interface EventRow {
-  id: string;
-  event_code: string;
-  name: string;
-  venue: string;
-  category: string;
-  date_time: string;
-  price: number;
-  seats_available: number;
-  created_at: string;
-  updated_at: string;
+function resolveRole(role: unknown): UserRole {
+  return role === 'admin' ? 'admin' : 'user';
 }
 
-export function parseSeatIds(raw?: string | null): string[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.map(String) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function mapRowToEvent(row: EventRow, reservedSeats: string[] = []): EventRecord {
+export function mapDocToUser(doc: UserDoc): User {
   return {
-    id: row.id,
-    eventCode: row.event_code,
-    name: row.name,
-    venue: row.venue,
-    category: row.category,
-    dateTime: row.date_time,
-    price: row.price,
-    seatsAvailable: row.seats_available,
+    id: doc._id.toString(),
+    name: doc.name,
+    email: doc.email,
+    passwordHash: doc.passwordHash,
+    role: resolveRole(doc.role),
+    createdAt: doc.createdAt.toISOString(),
+  };
+}
+
+export function toPublicUser(user: User): PublicUser {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: resolveRole(user.role),
+    createdAt: user.createdAt,
+  };
+}
+
+export function mapDocToEvent(doc: EventDoc, reservedSeats: string[] = []): EventRecord {
+  return {
+    id: doc._id.toString(),
+    eventCode: doc.eventCode,
+    name: doc.name,
+    venue: doc.venue,
+    category: doc.category,
+    dateTime: doc.dateTime.toISOString(),
+    price: doc.price,
+    seatsAvailable: doc.seatsAvailable,
     reservedSeats,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: doc.createdAt.toISOString(),
+    updatedAt: doc.updatedAt.toISOString(),
+  };
+}
+
+export function mapDocToBooking(doc: BookingDoc): BookingRecord {
+  return {
+    id: doc._id.toString(),
+    userId: doc.userId.toString(),
+    eventId: doc.eventId.toString(),
+    tickets: doc.tickets,
+    seatIds: doc.seatIds ?? [],
+    totalPrice: doc.totalPrice,
+    bookedAt: doc.bookedAt.toISOString(),
+    status: doc.status,
   };
 }

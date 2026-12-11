@@ -1,21 +1,21 @@
 import { createApp } from './app';
 import { env } from './config/env';
-import { initDatabase } from './db/database';
+import { connectDatabase, disconnectDatabase } from './db/database';
 import { seedDatabase } from './db/seed';
 
 async function bootstrap(): Promise<void> {
-  const db = initDatabase(env.databasePath);
-  await seedDatabase(db);
+  await connectDatabase(env.mongoUri);
+  await seedDatabase();
 
-  const app = createApp(db);
+  const app = createApp();
 
   const server = app.listen(env.port, () => {
-    console.log(`EventHub API server running on http://localhost:${env.port}`);
+    console.log(`EventHub API server running on http://localhost:${env.port} (MongoDB connected)`);
   });
 
   const shutdown = () => {
-    server.close(() => {
-      db.close();
+    server.close(async () => {
+      await disconnectDatabase();
       process.exit(0);
     });
   };

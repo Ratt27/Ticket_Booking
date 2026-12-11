@@ -10,19 +10,19 @@ import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 export class EventService {
   constructor(private readonly eventRepository: EventRepository) {}
 
-  listEvents(includePast = false): EventRecord[] {
+  async listEvents(includePast = false): Promise<EventRecord[]> {
     return this.eventRepository.findAll({ includePast });
   }
 
-  getEventById(id: string): EventRecord {
-    const event = this.eventRepository.findById(id);
+  async getEventById(id: string): Promise<EventRecord> {
+    const event = await this.eventRepository.findById(id);
     if (!event) {
       throw new NotFoundError('Event not found');
     }
     return event;
   }
 
-  searchEvents(filters: SearchEventFilters): EventRecord[] {
+  async searchEvents(filters: SearchEventFilters): Promise<EventRecord[]> {
     if (
       filters.minPrice !== undefined &&
       filters.maxPrice !== undefined &&
@@ -42,8 +42,8 @@ export class EventService {
     return this.eventRepository.search(filters);
   }
 
-  createEvent(input: CreateEventInput): EventRecord {
-    const existingByCode = this.eventRepository.findByEventCode(input.eventCode);
+  async createEvent(input: CreateEventInput): Promise<EventRecord> {
+    const existingByCode = await this.eventRepository.findByEventCode(input.eventCode);
     if (existingByCode) {
       throw new ConflictError(`An event with event code "${input.eventCode.trim()}" already exists`);
     }
@@ -51,14 +51,14 @@ export class EventService {
     return this.eventRepository.create(input);
   }
 
-  updateEvent(id: string, input: UpdateEventInput): EventRecord {
-    const existing = this.eventRepository.findById(id);
+  async updateEvent(id: string, input: UpdateEventInput): Promise<EventRecord> {
+    const existing = await this.eventRepository.findById(id);
     if (!existing) {
       throw new NotFoundError('Event not found');
     }
 
     if (input.eventCode !== undefined) {
-      const existingByCode = this.eventRepository.findByEventCode(input.eventCode);
+      const existingByCode = await this.eventRepository.findByEventCode(input.eventCode);
       if (existingByCode && existingByCode.id !== id) {
         throw new ConflictError(
           `An event with event code "${input.eventCode.trim()}" already exists`
@@ -66,15 +66,15 @@ export class EventService {
       }
     }
 
-    const updated = this.eventRepository.update(id, input);
+    const updated = await this.eventRepository.update(id, input);
     if (!updated) {
       throw new NotFoundError('Event not found');
     }
     return updated;
   }
 
-  deleteEvent(id: string): void {
-    const deleted = this.eventRepository.delete(id);
+  async deleteEvent(id: string): Promise<void> {
+    const deleted = await this.eventRepository.delete(id);
     if (!deleted) {
       throw new NotFoundError('Event not found');
     }

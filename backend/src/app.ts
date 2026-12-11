@@ -1,6 +1,5 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
-import type Database from 'better-sqlite3';
 import { AuthController } from './controllers/auth.controller';
 import { BookingController } from './controllers/booking.controller';
 import { EventController } from './controllers/event.controller';
@@ -16,19 +15,19 @@ import { AuthService } from './services/auth.service';
 import { BookingService } from './services/booking.service';
 import { EventService } from './services/event.service';
 
-export function createApp(db: Database.Database): Express {
+export function createApp(): Express {
   const app = express();
 
   app.use(cors());
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
-    res.status(200).json({ status: 'ok' });
+    res.status(200).json({ status: 'ok', database: 'mongodb' });
   });
 
-  const userRepository = new UserRepository(db);
-  const eventRepository = new EventRepository(db);
-  const bookingRepository = new BookingRepository(db);
+  const userRepository = new UserRepository();
+  const eventRepository = new EventRepository();
+  const bookingRepository = new BookingRepository();
 
   const authService = new AuthService(userRepository);
   const eventService = new EventService(eventRepository);

@@ -1,6 +1,6 @@
-import type Database from 'better-sqlite3';
-import crypto from 'node:crypto';
-import { type EventRow, mapRowToEvent, parseSeatIds } from '../db/mappers';
+import mongoose, { type QueryFilter } from 'mongoose';
+import { mapDocToEvent } from '../db/mappers';
+import { BookingModel, type EventDoc, EventModel } from '../models/schemas';
 import type { EventRecord } from '../models/types';
 
 export interface CreateEventInput {
@@ -27,225 +27,185 @@ export interface SearchEventFilters {
   includePast?: boolean;
 }
 
-export class EventRepository {
-  constructor(private readonly db: Database.Database) {}
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
-  private getReservedSeatsByEventIds(eventIds: string[]): Map<string, string[]> {
+export class EventRepository {
+  private async getReservedSeatsByEventIds(
+    eventIds: mongoose.Types.ObjectId[]
+  ): Promise<Map<string, string[]>> {
     const map = new Map<string, string[]>();
     if (eventIds.length === 0) return map;
 
-    const placeholders = eventIds.map(() => '?').join(', ');
-    const rows = this.db
-      .prepare(
-        `SELECT event_id, seat_ids
-         FROM bookings
-         WHERE status = 'confirmed' AND event_id IN (${placeholders})`
-      )
-      .all(...eventIds) as Array<{ event_id: string; seat_ids: string }>;
+    const rows = await BookingModel.find(
+      { eventId: { $in: eventIds }, status: 'confirmed' },
+      { eventId: 1, seatIds: 1 }
+    )
+      .lean()
+      .exec();
 
     for (const row of rows) {
-      const seats = parseSeatIds(row.seat_ids);
-      if (seats.length === 0) continue;
-      const existing = map.get(row.event_id) ?? [];
-      existing.push(...seats);
-      map.set(row.event_id, existing);
+      if (!row.seatIds || row.seatIds.length === 0) continue;
+      const key = row.eventId.toString();
+      const existing = map.get(key) ?? [];
+      existing.push(...row.seatIds);
+      map.set(key, existing);
     }
 
     return map;
   }
 
-  private hydrateRows(rows: EventRow[]): EventRecord[] {
-    if (rows.length === 0) return [];
-    const seatMap = this.getReservedSeatsByEventIds(rows.map((r) => r.id));
-    return rows.map((row) => mapRowToEvent(row, seatMap.get(row.id) ?? []));
+  private async hydrateDocs(docs: EventDoc[]): Promise<EventRecord[]> {
+    if (docs.length === 0) return [];
+    const seatMap = await this.getReservedSeatsByEventIds(docs.map((d) => d._id));
+    return docs.map((doc) => mapDocToEvent(doc, seatMap.get(doc._id.toString()) ?? []));
   }
 
-  findById(id: string): EventRecord | null {
-    const row = this.db
-      .prepare('SELECT * FROM events WHERE id = ?')
-      .get(id) as EventRow | undefined;
-    return row ? this.hydrateRows([row])[0] : null;
+  async findById(id: string): Promise<EventRecord | null> {
+    if (!mongoose.isValidObjectId(id)) {
+      return null;
+    }
+    const doc = await EventModel.findById(id).lean().exec();
+    if (!doc) return null;
+    const [hydrated] = await this.hydrateDocs([doc]);
+    return hydrated;
   }
 
-  findByEventCode(eventCode: string): EventRecord | null {
-    const row = this.db
-      .prepare('SELECT * FROM events WHERE event_code = ? COLLATE NOCASE')
-      .get(eventCode.trim()) as EventRow | undefined;
-    return row ? this.hydrateRows([row])[0] : null;
+  async findByEventCode(eventCode: string): Promise<EventRecord | null> {
+    const doc = await EventModel.findOne({ eventCodeLower: eventCode.trim().toLowerCase() })
+      .lean()
+      .exec();
+    if (!doc) return null;
+    const [hydrated] = await this.hydrateDocs([doc]);
+    return hydrated;
   }
 
-  findAll(options?: { includePast?: boolean; nowIso?: string }): EventRecord[] {
+  async findAll(options?: { includePast?: boolean; nowDate?: Date }): Promise<EventRecord[]> {
     const includePast = options?.includePast ?? false;
-    const nowIso = options?.nowIso ?? new Date().toISOString();
+    const now = options?.nowDate ?? new Date();
+    const filter: QueryFilter<EventDoc> = includePast ? {} : { dateTime: { $gt: now } };
 
-    const sql = includePast
-      ? 'SELECT * FROM events ORDER BY date_time ASC'
-      : 'SELECT * FROM events WHERE date_time > ? ORDER BY date_time ASC';
-
-    const rows = (
-      includePast ? this.db.prepare(sql).all() : this.db.prepare(sql).all(nowIso)
-    ) as EventRow[];
-
-    return this.hydrateRows(rows);
+    const docs = await EventModel.find(filter).sort({ dateTime: 1 }).lean().exec();
+    return this.hydrateDocs(docs);
   }
 
-  search(filters: SearchEventFilters, nowIso = new Date().toISOString()): EventRecord[] {
-    const conditions: string[] = [];
-    const params: Array<string | number> = [];
+  async search(filters: SearchEventFilters, nowDate = new Date()): Promise<EventRecord[]> {
+    const query: QueryFilter<EventDoc> = {};
 
+    const dateRange: { $gt?: Date; $gte?: Date; $lte?: Date } = {};
     if (!filters.includePast && !filters.startDate) {
-      conditions.push('date_time > ?');
-      params.push(nowIso);
+      dateRange.$gt = nowDate;
+    }
+    if (filters.startDate) {
+      dateRange.$gte = new Date(filters.startDate);
+    }
+    if (filters.endDate) {
+      dateRange.$lte = new Date(filters.endDate);
+    }
+    if (Object.keys(dateRange).length > 0) {
+      query.dateTime = dateRange;
     }
 
     if (filters.q) {
-      const pattern = `%${filters.q.trim()}%`;
-      conditions.push('(name LIKE ? COLLATE NOCASE OR venue LIKE ? COLLATE NOCASE OR event_code LIKE ? COLLATE NOCASE)');
-      params.push(pattern, pattern, pattern);
+      const regex = new RegExp(escapeRegExp(filters.q.trim()), 'i');
+      query.$or = [{ name: regex }, { venue: regex }, { eventCode: regex }];
     }
 
     if (filters.name) {
-      conditions.push('name LIKE ? COLLATE NOCASE');
-      params.push(`%${filters.name.trim()}%`);
+      query.name = new RegExp(escapeRegExp(filters.name.trim()), 'i');
     }
 
     if (filters.venue) {
-      conditions.push('venue LIKE ? COLLATE NOCASE');
-      params.push(`%${filters.venue.trim()}%`);
+      query.venue = new RegExp(escapeRegExp(filters.venue.trim()), 'i');
     }
 
     if (filters.category) {
-      conditions.push('category = ? COLLATE NOCASE');
-      params.push(filters.category.trim());
+      query.category = filters.category.trim().toLowerCase();
     }
 
-    if (filters.startDate) {
-      conditions.push('date_time >= ?');
-      params.push(filters.startDate);
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      const priceRange: { $gte?: number; $lte?: number } = {};
+      if (filters.minPrice !== undefined) priceRange.$gte = filters.minPrice;
+      if (filters.maxPrice !== undefined) priceRange.$lte = filters.maxPrice;
+      query.price = priceRange;
     }
 
-    if (filters.endDate) {
-      conditions.push('date_time <= ?');
-      params.push(filters.endDate);
-    }
-
-    if (filters.minPrice !== undefined) {
-      conditions.push('price >= ?');
-      params.push(filters.minPrice);
-    }
-
-    if (filters.maxPrice !== undefined) {
-      conditions.push('price <= ?');
-      params.push(filters.maxPrice);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const sql = `SELECT * FROM events ${whereClause} ORDER BY date_time ASC`;
-    const rows = this.db.prepare(sql).all(...params) as EventRow[];
-    return this.hydrateRows(rows);
+    const docs = await EventModel.find(query).sort({ dateTime: 1 }).lean().exec();
+    return this.hydrateDocs(docs);
   }
 
-  create(input: CreateEventInput): EventRecord {
-    const id = crypto.randomUUID();
-    const now = new Date().toISOString();
-    const isoDateTime = new Date(input.dateTime).toISOString();
-
-    this.db
-      .prepare(
-        `INSERT INTO events (
-          id, event_code, name, venue, category, date_time, price, seats_available, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        id,
-        input.eventCode.trim(),
-        input.name.trim(),
-        input.venue.trim(),
-        input.category.trim().toLowerCase(),
-        isoDateTime,
-        input.price,
-        input.seatsAvailable,
-        now,
-        now
-      );
-
-    return {
-      id,
-      eventCode: input.eventCode.trim(),
+  async create(input: CreateEventInput): Promise<EventRecord> {
+    const trimmedCode = input.eventCode.trim();
+    const doc = await EventModel.create({
+      eventCode: trimmedCode,
+      eventCodeLower: trimmedCode.toLowerCase(),
       name: input.name.trim(),
       venue: input.venue.trim(),
       category: input.category.trim().toLowerCase(),
-      dateTime: isoDateTime,
+      dateTime: new Date(input.dateTime),
       price: input.price,
       seatsAvailable: input.seatsAvailable,
-      reservedSeats: [],
-      createdAt: now,
-      updatedAt: now,
-    };
+    });
+
+    return mapDocToEvent(doc.toObject(), []);
   }
 
-  update(id: string, input: UpdateEventInput): EventRecord | null {
-    const existing = this.findById(id);
-    if (!existing) {
+  async update(id: string, input: UpdateEventInput): Promise<EventRecord | null> {
+    if (!mongoose.isValidObjectId(id)) {
       return null;
     }
 
-    const updatedAt = new Date().toISOString();
-    const nextEvent: EventRecord = {
-      ...existing,
-      eventCode: input.eventCode !== undefined ? input.eventCode.trim() : existing.eventCode,
-      name: input.name !== undefined ? input.name.trim() : existing.name,
-      venue: input.venue !== undefined ? input.venue.trim() : existing.venue,
-      category:
-        input.category !== undefined ? input.category.trim().toLowerCase() : existing.category,
-      dateTime:
-        input.dateTime !== undefined ? new Date(input.dateTime).toISOString() : existing.dateTime,
-      price: input.price !== undefined ? input.price : existing.price,
-      seatsAvailable:
-        input.seatsAvailable !== undefined ? input.seatsAvailable : existing.seatsAvailable,
-      updatedAt,
-    };
+    const updateSet: Partial<EventDoc> = {};
+    if (input.eventCode !== undefined) {
+      const trimmedCode = input.eventCode.trim();
+      updateSet.eventCode = trimmedCode;
+      updateSet.eventCodeLower = trimmedCode.toLowerCase();
+    }
+    if (input.name !== undefined) updateSet.name = input.name.trim();
+    if (input.venue !== undefined) updateSet.venue = input.venue.trim();
+    if (input.category !== undefined) updateSet.category = input.category.trim().toLowerCase();
+    if (input.dateTime !== undefined) updateSet.dateTime = new Date(input.dateTime);
+    if (input.price !== undefined) updateSet.price = input.price;
+    if (input.seatsAvailable !== undefined) updateSet.seatsAvailable = input.seatsAvailable;
 
-    this.db
-      .prepare(
-        `UPDATE events
-         SET event_code = ?, name = ?, venue = ?, category = ?, date_time = ?, price = ?, seats_available = ?, updated_at = ?
-         WHERE id = ?`
-      )
-      .run(
-        nextEvent.eventCode,
-        nextEvent.name,
-        nextEvent.venue,
-        nextEvent.category,
-        nextEvent.dateTime,
-        nextEvent.price,
-        nextEvent.seatsAvailable,
-        nextEvent.updatedAt,
-        id
-      );
+    const doc = await EventModel.findByIdAndUpdate(
+      id,
+      { $set: updateSet },
+      { returnDocument: 'after', runValidators: true }
+    )
+      .lean()
+      .exec();
 
-    return nextEvent;
+    if (!doc) return null;
+    const [hydrated] = await this.hydrateDocs([doc]);
+    return hydrated;
   }
 
-  delete(id: string): boolean {
-    const result = this.db.prepare('DELETE FROM events WHERE id = ?').run(id);
-    return result.changes > 0;
+  async delete(id: string): Promise<boolean> {
+    if (!mongoose.isValidObjectId(id)) {
+      return false;
+    }
+    const deleted = await EventModel.findByIdAndDelete(id).lean().exec();
+    if (!deleted) return false;
+    await BookingModel.deleteMany({ eventId: deleted._id }).exec();
+    return true;
   }
 
-  addSeats(id: string, seats: number): EventRecord | null {
-    const updatedAt = new Date().toISOString();
-    const result = this.db
-      .prepare(
-        `UPDATE events
-         SET seats_available = seats_available + ?, updated_at = ?
-         WHERE id = ?`
-      )
-      .run(seats, updatedAt, id);
-
-    if (result.changes === 0) {
+  async addSeats(id: string, seats: number): Promise<EventRecord | null> {
+    if (!mongoose.isValidObjectId(id)) {
       return null;
     }
+    const doc = await EventModel.findByIdAndUpdate(
+      id,
+      { $inc: { seatsAvailable: seats } },
+      { returnDocument: 'after' }
+    )
+      .lean()
+      .exec();
 
-    return this.findById(id);
+    if (!doc) return null;
+    const [hydrated] = await this.hydrateDocs([doc]);
+    return hydrated;
   }
 }

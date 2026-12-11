@@ -1,14 +1,11 @@
 import bcrypt from 'bcryptjs';
-import type Database from 'better-sqlite3';
 import type { Express } from 'express';
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
-import { initDatabase } from '../src/db/database';
+import { connectDatabase, disconnectDatabase } from '../src/db/database';
+import { BookingModel, EventModel, UserModel } from '../src/models/schemas';
 
 function futureIso(daysFromNow: number): string {
   return new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000).toISOString();
@@ -19,8 +16,7 @@ function pastIso(daysAgo: number): string {
 }
 
 describe('Events API (/api/events)', () => {
-  let dbPath: string;
-  let db: Database.Database;
+  let mongod: MongoMemoryServer;
   let app: Express;
   let adminToken: string;
   let userToken: string;
@@ -28,32 +24,36 @@ describe('Events API (/api/events)', () => {
   async function createAccountAndLogin(role: 'admin' | 'user', email: string): Promise<string> {
     const password = 'Password123!';
     const passwordHash = await bcrypt.hash(password, 10);
-    db.prepare(
-      `INSERT INTO users (id, name, email, password_hash, role, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    ).run(crypto.randomUUID(), `${role} User`, email, passwordHash, role, new Date().toISOString());
+    await UserModel.create({
+      name: `${role} User`,
+      email,
+      passwordHash,
+      role,
+    });
 
     const res = await request(app).post('/api/auth/login').send({ email, password });
     return res.body.token as string;
   }
 
-  beforeAll(() => {
-    dbPath = path.join(os.tmpdir(), `event-booking-events-test-${Date.now()}.sqlite`);
-    db = initDatabase(dbPath);
-    app = createApp(db);
+  beforeAll(async () => {
+    mongod = await MongoMemoryServer.create();
+    await connectDatabase(mongod.getUri());
+    app = createApp();
   });
 
   beforeEach(async () => {
-    db.exec('DELETE FROM bookings; DELETE FROM events; DELETE FROM users;');
+    await Promise.all([
+      BookingModel.deleteMany({}),
+      EventModel.deleteMany({}),
+      UserModel.deleteMany({}),
+    ]);
     adminToken = await createAccountAndLogin('admin', 'admin@example.com');
     userToken = await createAccountAndLogin('user', 'user@example.com');
   });
 
-  afterAll(() => {
-    db.close();
-    if (fs.existsSync(dbPath)) {
-      fs.unlinkSync(dbPath);
-    }
+  afterAll(async () => {
+    await disconnectDatabase();
+    await mongod.stop();
   });
 
   describe('Authentication & Authorization', () => {

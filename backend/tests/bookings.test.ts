@@ -1,14 +1,12 @@
 import bcrypt from 'bcryptjs';
-import type Database from 'better-sqlite3';
 import type { Express } from 'express';
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
-import { initDatabase } from '../src/db/database';
+import { connectDatabase, disconnectDatabase } from '../src/db/database';
+import { BookingModel, EventModel, UserModel } from '../src/models/schemas';
+import * as emailUtils from '../src/utils/email';
 
 function futureIso(daysFromNow: number): string {
   return new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000).toISOString();
@@ -19,8 +17,7 @@ function pastIso(daysAgo: number): string {
 }
 
 describe('Bookings & Seats API', () => {
-  let dbPath: string;
-  let db: Database.Database;
+  let mongod: MongoMemoryServer;
   let app: Express;
   let adminToken: string;
   let aliceToken: string;
@@ -29,10 +26,12 @@ describe('Bookings & Seats API', () => {
   async function createAccountAndLogin(role: 'admin' | 'user', email: string): Promise<string> {
     const password = 'Password123!';
     const passwordHash = await bcrypt.hash(password, 10);
-    db.prepare(
-      `INSERT INTO users (id, name, email, password_hash, role, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`
-    ).run(crypto.randomUUID(), `${role} User`, email, passwordHash, role, new Date().toISOString());
+    await UserModel.create({
+      name: `${role} User`,
+      email,
+      passwordHash,
+      role,
+    });
 
     const res = await request(app).post('/api/auth/login').send({ email, password });
     return res.body.token as string;
@@ -60,24 +59,26 @@ describe('Bookings & Seats API', () => {
     return res.body.event as { id: string; seatsAvailable: number; price: number };
   }
 
-  beforeAll(() => {
-    dbPath = path.join(os.tmpdir(), `event-booking-bookings-test-${Date.now()}.sqlite`);
-    db = initDatabase(dbPath);
-    app = createApp(db);
+  beforeAll(async () => {
+    mongod = await MongoMemoryServer.create();
+    await connectDatabase(mongod.getUri());
+    app = createApp();
   });
 
   beforeEach(async () => {
-    db.exec('DELETE FROM bookings; DELETE FROM events; DELETE FROM users;');
+    await Promise.all([
+      BookingModel.deleteMany({}),
+      EventModel.deleteMany({}),
+      UserModel.deleteMany({}),
+    ]);
     adminToken = await createAccountAndLogin('admin', 'admin@example.com');
     aliceToken = await createAccountAndLogin('user', 'alice@example.com');
     bobToken = await createAccountAndLogin('user', 'bob@example.com');
   });
 
-  afterAll(() => {
-    db.close();
-    if (fs.existsSync(dbPath)) {
-      fs.unlinkSync(dbPath);
-    }
+  afterAll(async () => {
+    await disconnectDatabase();
+    await mongod.stop();
   });
 
   describe('POST /api/events/:id/book', () => {
@@ -281,7 +282,7 @@ describe('Bookings & Seats API', () => {
       const bookingId = bookRes.body.booking.id as string;
 
       // Move event date into the past directly to simulate time passing after booking
-      db.prepare('UPDATE events SET date_time = ? WHERE id = ?').run(pastIso(1), event.id);
+      await EventModel.findByIdAndUpdate(event.id, { dateTime: new Date(pastIso(1)) });
 
       const cancelRes = await request(app)
         .post(`/api/bookings/${bookingId}/cancel`)
@@ -357,6 +358,46 @@ describe('Bookings & Seats API', () => {
         .send({ tickets: 2, seatIds: ['A1'] });
 
       expect(res.status).toBe(400);
+    });
+
+    it('triggers booking confirmation email on success and still succeeds if email throws', async () => {
+      const event = await createSampleEvent({ seatsAvailable: 20, price: 42 });
+      const emailSpy = vi
+        .spyOn(emailUtils, 'sendBookingConfirmationEmail')
+        .mockResolvedValueOnce(undefined);
+
+      const okRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send({ tickets: 2, seatIds: ['B1', 'B2'] });
+
+      expect(okRes.status).toBe(201);
+      expect(emailSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'alice@example.com',
+          bookingId: okRes.body.booking.id,
+          eventName: 'Rock Night Live',
+          tickets: 2,
+          seatIds: ['B1', 'B2'],
+          totalPrice: 84,
+        })
+      );
+
+      // Simulate unexpected failure in email helper — booking must NOT roll back or fail
+      const consoleErrSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      emailSpy.mockRejectedValueOnce(new Error('SMTP down'));
+
+      const resilientRes = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${bobToken}`)
+        .send({ tickets: 1, seatIds: ['B3'] });
+
+      expect(resilientRes.status).toBe(201);
+      expect(resilientRes.body.event.seatsAvailable).toBe(17);
+      expect(consoleErrSpy).toHaveBeenCalled();
+
+      emailSpy.mockRestore();
+      consoleErrSpy.mockRestore();
     });
   });
 });

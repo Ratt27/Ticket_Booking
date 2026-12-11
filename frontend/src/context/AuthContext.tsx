@@ -9,9 +9,16 @@ interface AuthContextValue {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
+  register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => void;
+}
+
+function normalizeUserRole(rawUser: User): User {
+  return {
+    ...rawUser,
+    role: rawUser.role === 'admin' ? 'admin' : 'user',
+  };
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -22,7 +29,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const raw = localStorage.getItem(USER_STORAGE_KEY);
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as User;
+      return normalizeUserRole(JSON.parse(raw) as User);
     } catch {
       return null;
     }
@@ -40,8 +47,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .me(token)
       .then((res) => {
         if (!active) return;
-        setUser(res.user);
-        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(res.user));
+        const normalized = normalizeUserRole(res.user);
+        setUser(normalized);
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(normalized));
       })
       .catch(() => {
         if (!active) return;
@@ -59,21 +67,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [token]);
 
-  const persistSession = (newToken: string, newUser: User) => {
+  const persistSession = (newToken: string, newUser: User): User => {
+    const normalized = normalizeUserRole(newUser);
     setToken(newToken);
-    setUser(newUser);
+    setUser(normalized);
     localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(newUser));
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(normalized));
+    return normalized;
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<User> => {
     const res = await authApi.login({ email, password });
-    persistSession(res.token, res.user);
+    return persistSession(res.token, res.user);
   };
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (name: string, email: string, password: string): Promise<User> => {
     const res = await authApi.register({ name, email, password });
-    persistSession(res.token, res.user);
+    return persistSession(res.token, res.user);
   };
 
   const logout = () => {

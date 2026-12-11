@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from '../App';
 import { BookingModal } from '../components/BookingModal';
 import { EventCard } from '../components/EventCard';
 import { AuthProvider } from '../context/AuthContext';
@@ -171,9 +172,11 @@ describe('EventHub Frontend Components', () => {
       );
 
       render(
-        <AuthProvider>
-          <AuthPage />
-        </AuthProvider>
+        <MemoryRouter>
+          <AuthProvider>
+            <AuthPage />
+          </AuthProvider>
+        </MemoryRouter>
       );
 
       await user.click(screen.getByRole('button', { name: /create account/i }));
@@ -189,6 +192,140 @@ describe('EventHub Frontend Components', () => {
           '/api/auth/register',
           expect.objectContaining({ method: 'POST' })
         );
+      });
+    });
+
+    it('fills demo credentials into the form without auto-submitting login', async () => {
+      const user = userEvent.setup();
+      const fetchMock = vi.spyOn(globalThis, 'fetch');
+
+      render(
+        <MemoryRouter>
+          <AuthProvider>
+            <AuthPage />
+          </AuthProvider>
+        </MemoryRouter>
+      );
+
+      await user.click(screen.getByRole('button', { name: /demo user/i }));
+
+      expect(screen.getByLabelText(/email address/i)).toHaveValue('alex@eventhub.com');
+      expect(screen.getByLabelText(/password/i)).toHaveValue('User@123');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('routes dynamic user logins to the user dashboard and admin logins to the admin console', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+        const url = String(input);
+        if (url.endsWith('/auth/login')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                token: 'user-jwt',
+                user: {
+                  id: 'u-dynamic',
+                  name: 'Custom Member',
+                  email: 'member@example.com',
+                  role: 'user',
+                  createdAt: new Date().toISOString(),
+                },
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+        if (url.endsWith('/auth/me')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                user: {
+                  id: 'u-dynamic',
+                  name: 'Custom Member',
+                  email: 'member@example.com',
+                  role: 'user',
+                  createdAt: new Date().toISOString(),
+                },
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({ events: [] }), { status: 200 }));
+      });
+
+      render(
+        <MemoryRouter initialEntries={['/admin']}>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </MemoryRouter>
+      );
+
+      await user.type(screen.getByLabelText(/email address/i), 'member@example.com');
+      await user.type(screen.getByLabelText(/password/i), 'MemberPass1!');
+      await user.click(screen.getByRole('button', { name: /sign in to eventhub/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/upcoming live experiences/i)).toBeInTheDocument();
+      });
+      expect(screen.queryByText(/administrator operations/i)).not.toBeInTheDocument();
+    });
+
+    it('routes admin logins directly to the admin console', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+        const url = String(input);
+        if (url.endsWith('/auth/login')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                token: 'admin-jwt',
+                user: {
+                  id: 'u-admin',
+                  name: 'Admin Person',
+                  email: 'boss@example.com',
+                  role: 'admin',
+                  createdAt: new Date().toISOString(),
+                },
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } }
+            )
+          );
+        }
+        if (url.endsWith('/auth/me')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                user: {
+                  id: 'u-admin',
+                  name: 'Admin Person',
+                  email: 'boss@example.com',
+                  role: 'admin',
+                  createdAt: new Date().toISOString(),
+                },
+              }),
+              { status: 200 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({ events: [] }), { status: 200 }));
+      });
+
+      render(
+        <MemoryRouter initialEntries={['/']}>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </MemoryRouter>
+      );
+
+      await user.type(screen.getByLabelText(/email address/i), 'boss@example.com');
+      await user.type(screen.getByLabelText(/password/i), 'AdminPass1!');
+      await user.click(screen.getByRole('button', { name: /sign in to eventhub/i }));
+
+      await waitFor(() => {
+        expect(screen.getByText(/administrator operations/i)).toBeInTheDocument();
       });
     });
   });
